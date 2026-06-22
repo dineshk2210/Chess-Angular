@@ -1,0 +1,40 @@
+<div class="board-wrap" aria-label="Chess board">
+  <div class="board" role="grid">
+    @for (square of board(); track square.square) {
+      <button
+        type="button"
+        class="square"
+        role="gridcell"
+        [class.light]="(square.index + +square.rank) % 2 === 0"
+        [class.dark]="(square.index + +square.rank) % 2 !== 0"
+        [class.selected]="isSelected(square.square)"
+        [class.valid]="isValidTarget(square.square)"
+        [class.last]="isLastMove(square.square)"
+        [class.check]="isCheckedKing(square)"
+        [attr.aria-label]="squareLabel(square)"
+        [attr.data-square]="square.square"
+        (click)="select(square.square)"
+        (keydown)="onKeydown($event, square.square)"
+        (dragover)="allowDrop($event)"
+        (drop)="onDrop($event, square.square)"
+      >
+        @if (square.file === 'a') {
+          <span class="rank" aria-hidden="true">{{ square.rank }}</span>
+        }
+        @if (square.rank === '1') {
+          <span class="file" aria-hidden="true">{{ square.file }}</span>
+        }
+        @if (square.piece) {
+          <span
+            class="piece"
+            draggable="true"
+            [class.black-piece]="square.piece.color === 'black'"
+            (dragstart)="onDragStart($event, square)"
+          >
+            {{ pieceGlyph(square) }}
+          </span>
+        }
+      </button>
+    }
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<section class="captured">
+  <h2>Captured</h2>
+  <div class="capture-row">
+    <span>White lost</span>
+    <div class="pieces" aria-label="White captured pieces">
+      @for (piece of captured().white; track $index) {
+        <b [attr.aria-label]="pieceLabel(piece)">{{ glyphs.white[piece] }}</b>
+      } @empty {
+        <em>None</em>
+      }
+    </div>
+  </div>
+  <div class="capture-row">
+    <span>Black lost</span>
+    <div class="pieces" aria-label="Black captured pieces">
+      @for (piece of captured().black; track $index) {
+        <b [attr.aria-label]="pieceLabel(piece)">{{ glyphs.black[piece] }}</b>
+      } @empty {
+        <em>None</em>
+      }
+    </div>
+  </div>
+</section>

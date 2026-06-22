@@ -1,0 +1,35 @@
+<main class="game-page">
+  <header class="game-header">
+    <div>
+      <p class="eyebrow">Live match</p>
+      <h1>{{ whitePlayer()?.name ?? 'White' }} vs {{ blackPlayer()?.name ?? 'Black' }}</h1>
+    </div>
+    <div class="timer" aria-label="Match timer">
+      <span>Duration</span>
+      <strong>{{ elapsed() | duration }}</strong>
+    </div>
+  </header>
+
+  <section class="game-layout">
+    <aside class="left-rail">
+      <app-player-card [player]="whitePlayer()" [active]="status().currentTurn === 'white'" [inCheck]="status().inCheck && status().currentTurn === 'white'" />
+      <app-game-status [status]="status()" />
+      <app-captured-pieces [captured]="state().capturedPieces" />
+    </aside>
+
+    <section class="board-column" aria-label="Chess match">
+      <app-game-chess-board />
+      <div class="mobile-player">
+        <app-player-card [player]="activePlayer()" [active]="true" [inCheck]="status().inCheck" />
+      </div>
+    </section>
+
+    <aside class="right-rail">
+      <app-player-card [player]="blackPlayer()" [active]="status().currentTurn === 'black'" [inCheck]="status().inCheck && status().currentTurn === 'black'" />
+      <app-move-history [moves]="state().moveHistory" />
+      <app-game-controls (reset)="playAgain()" (newMatch)="newMatch()" (resign)="resign()" />
+    </aside>
+  </section>
+
+  <app-result-modal [result]="state().result" (playAgain)="playAgain()" (newMatch)="newMatch()" />
+</main>

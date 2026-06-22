@@ -1,0 +1,26 @@
+@if (result(); as matchResult) {
+  <div class="backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <p class="eyebrow">Match complete</p>
+      <h2 id="result-title">{{ matchResult.winner === 'Draw' ? 'Draw' : matchResult.winner + ' wins' }}</h2>
+      <dl>
+        <div>
+          <dt>Result</dt>
+          <dd>{{ matchResult.resultType }}</dd>
+        </div>
+        <div>
+          <dt>Total moves</dt>
+          <dd>{{ matchResult.moveCount }}</dd>
+        </div>
+        <div>
+          <dt>Duration</dt>
+          <dd>{{ matchResult.duration | duration }}</dd>
+        </div>
+      </dl>
+      <div class="actions">
+        <button type="button" (click)="playAgain.emit()">Play Again</button>
+        <button type="button" class="secondary" (click)="newMatch.emit()">New Match</button>
+      </div>
+    </section>
+  </div>
+}

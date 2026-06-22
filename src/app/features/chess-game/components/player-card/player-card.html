@@ -1,0 +1,10 @@
+<article class="player-card" [class.active]="active()" [class.check]="inCheck()">
+  <div class="color-mark" [class.black]="player()?.color === 'black'" aria-hidden="true"></div>
+  <div>
+    <p>{{ player()?.name ?? 'Player' }}</p>
+    <span>{{ player()?.color === 'black' ? 'Black' : 'White' }}</span>
+  </div>
+  @if (active()) {
+    <strong>To move</strong>
+  }
+</article>

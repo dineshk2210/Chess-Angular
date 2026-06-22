@@ -1,0 +1,30 @@
+<main class="home-shell">
+  <section class="hero">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">♞</span>
+      <p>Angular Chess</p>
+    </div>
+    <div class="hero-copy">
+      <h1>Chess</h1>
+      <p>Play a match with your friend.</p>
+      <button type="button" (click)="startGame()">Start Game</button>
+    </div>
+    <div class="board-wrap landing-board" aria-hidden="true">
+      <div class="board" role="presentation">
+        @for (square of previewSquares; track square.index) {
+          <span class="square" [class.light]="square.light" [class.dark]="!square.light">
+            @if (square.file === 'a') {
+              <span class="rank">{{ square.rank }}</span>
+            }
+            @if (square.rank === '1') {
+              <span class="file">{{ square.file }}</span>
+            }
+            @if (square.piece) {
+              <span class="piece" [class.black-piece]="square.index < 16">{{ square.piece }}</span>
+            }
+          </span>
+        }
+      </div>
+    </div>
+  </section>
+</main>

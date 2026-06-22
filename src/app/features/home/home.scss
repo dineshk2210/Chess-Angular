@@ -1,0 +1,84 @@
+@use '../../shared/styles/chess-board' as chess-board;
+
+@include chess-board.chess-board-surface(min(100%, 620px));
+
+.home-shell {
+  min-height: 100svh;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.hero {
+  align-items: center;
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 0.9fr) minmax(300px, 620px);
+  min-height: calc(100svh - clamp(2rem, 6vw, 4rem));
+  position: relative;
+}
+
+.brand {
+  align-items: center;
+  display: flex;
+  gap: 0.7rem;
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+
+.logo {
+  align-items: center;
+  background: var(--color-primary);
+  border-radius: 8px;
+  display: inline-flex;
+  font-size: 1.35rem;
+  height: 2.6rem;
+  justify-content: center;
+  width: 2.6rem;
+}
+
+.brand p {
+  font-weight: 900;
+  margin: 0;
+}
+
+.hero-copy {
+  padding-top: 4rem;
+}
+
+h1 {
+  font-size: clamp(4rem, 15vw, 10rem);
+  line-height: 0.86;
+  margin: 0 0 1rem;
+}
+
+.hero-copy p {
+  color: var(--color-muted);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.7;
+  margin: 0 0 1.5rem;
+  max-width: 620px;
+}
+
+.button {
+  display: inline-flex;
+  min-width: 11rem;
+}
+
+.landing-board {
+  justify-self: center;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 4rem;
+  }
+
+  .hero-copy {
+    padding-top: 0;
+  }
+
+  .board-wrap {
+    max-width: 520px;
+  }
+}

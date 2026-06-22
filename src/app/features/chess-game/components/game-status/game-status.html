@@ -1,0 +1,19 @@
+<section class="status-panel">
+  <h2>Status</h2>
+  <p>{{ status().message }}</p>
+  <div class="badges">
+    <span>{{ status().currentTurn | titlecase }} turn</span>
+    @if (status().inCheck) {
+      <span class="danger">Check</span>
+    }
+    @if (status().isCheckmate) {
+      <span class="danger">Checkmate</span>
+    }
+    @if (status().isStalemate) {
+      <span>Stalemate</span>
+    }
+    @if (status().isDraw || status().isThreefoldRepetition || status().isFiftyMoveRule) {
+      <span>Draw</span>
+    }
+  </div>
+</section>

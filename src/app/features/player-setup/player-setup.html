@@ -1,0 +1,47 @@
+<main class="setup-page">
+  <form class="setup-form" [formGroup]="setupForm" (ngSubmit)="startMatch()">
+    <div>
+      <p class="eyebrow">Local match</p>
+      <h1>Player Setup</h1>
+    </div>
+
+    <label>
+      <span>Player 1 Name</span>
+      <input type="text" formControlName="playerOne" autocomplete="name" />
+      @if (setupForm.controls.playerOne.touched && setupForm.controls.playerOne.invalid) {
+        <small>Enter at least 3 characters.</small>
+      }
+    </label>
+
+    <label>
+      <span>Player 2 Name</span>
+      <input type="text" formControlName="playerTwo" autocomplete="name" />
+      @if (setupForm.controls.playerTwo.touched && setupForm.controls.playerTwo.invalid) {
+        <small>Enter at least 3 characters.</small>
+      }
+    </label>
+
+    <fieldset>
+      <legend>Choose Player 1 color</legend>
+      <label class="radio-card">
+        <input type="radio" formControlName="playerOneColor" value="random" />
+        <span>Random</span>
+      </label>
+      <label class="radio-card">
+        <input type="radio" formControlName="playerOneColor" value="white" />
+        <span>White</span>
+      </label>
+      <label class="radio-card">
+        <input type="radio" formControlName="playerOneColor" value="black" />
+        <span>Black</span>
+      </label>
+      <!-- <p>Player 2 plays {{ playerTwoColor }}.</p> -->
+       <p>Player 2 color depends on Player 1's choice.</p>
+    </fieldset>
+
+    <div class="actions">
+      <a routerLink="/" class="button secondary">Back</a>
+      <button type="submit">Start Match</button>
+    </div>
+  </form>
+</main>

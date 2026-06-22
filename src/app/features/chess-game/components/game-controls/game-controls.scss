@@ -1,0 +1,25 @@
+.controls {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+button {
+  min-height: 2.75rem;
+}
+
+.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text);
+}
+
+.danger {
+  background: color-mix(in srgb, var(--color-danger) 76%, #111827 24%);
+  color: #fff;
+}
+
+@media (max-width: 520px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,37 @@
+.status-panel {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+p {
+  color: var(--color-text);
+  font-weight: 700;
+  margin: 0 0 0.8rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+span {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  padding: 0.35rem 0.6rem;
+}
+
+.danger {
+  border-color: color-mix(in srgb, var(--color-danger) 60%, transparent);
+  color: #fecaca;
+}

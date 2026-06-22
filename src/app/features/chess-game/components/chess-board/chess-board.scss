@@ -1,0 +1,58 @@
+@use '../../../../shared/styles/chess-board' as chess-board;
+
+@include chess-board.chess-board-surface(min(86vw, 74vh, 720px));
+
+.square {
+  cursor: pointer;
+  font: inherit;
+}
+
+.square:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.square:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+.selected {
+  box-shadow: inset 0 0 0 5px rgba(79, 70, 229, 0.7);
+}
+
+.last::before {
+  background: rgba(246, 196, 83, 0.34);
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.valid::after {
+  background: rgba(15, 23, 42, 0.32);
+  border-radius: 999px;
+  content: '';
+  height: 28%;
+  position: absolute;
+  width: 28%;
+}
+
+.valid:has(.piece)::after {
+  background: transparent;
+  border: 5px solid rgba(15, 23, 42, 0.38);
+  height: 76%;
+  width: 76%;
+}
+
+.check {
+  box-shadow:
+    inset 0 0 0 5px rgba(239, 68, 68, 0.72),
+    inset 0 0 32px rgba(239, 68, 68, 0.62);
+}
+
+@media (max-width: 720px) {
+  .board-wrap {
+    inline-size: min(94vw, 620px);
+  }
+}

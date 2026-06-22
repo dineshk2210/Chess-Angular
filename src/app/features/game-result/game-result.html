@@ -1,0 +1,29 @@
+<main class="result-page">
+  <section class="summary">
+    <p class="eyebrow">Match Summary</p>
+    @if (result(); as matchResult) {
+      <h1>{{ matchResult.winner === 'Draw' ? 'Draw' : matchResult.winner + ' wins' }}</h1>
+      <dl>
+        <div>
+          <dt>Result</dt>
+          <dd>{{ matchResult.resultType }}</dd>
+        </div>
+        <div>
+          <dt>Total moves</dt>
+          <dd>{{ matchResult.moveCount }}</dd>
+        </div>
+        <div>
+          <dt>Duration</dt>
+          <dd>{{ matchResult.duration | duration }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <h1>No finished game yet</h1>
+      <p class="empty">Complete a match to see its summary here.</p>
+    }
+    <div class="actions">
+      <button type="button" (click)="playAgain()">Restart Game</button>
+      <a routerLink="/setup" class="button secondary">New Match</a>
+    </div>
+  </section>
+</main>

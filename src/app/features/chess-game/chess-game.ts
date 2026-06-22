@@ -1,0 +1,80 @@
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { interval } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CapturedPiecesComponent } from './components/captured-pieces/captured-pieces';
+import { GameChessBoardComponent } from './components/chess-board/chess-board';
+import { GameControlsComponent } from './components/game-controls/game-controls';
+import { GameStatusComponent } from './components/game-status/game-status';
+import { MoveHistoryComponent } from './components/move-history/move-history';
+import { PlayerCardComponent } from './components/player-card/player-card';
+import { ResultModalComponent } from './components/result-modal/result-modal';
+import { ChessGameService } from '../../core/services/chess-game.service';
+import { PlayerService } from '../../core/services/player.service';
+import { DurationPipe } from '../../shared/pipes/duration.pipe';
+
+@Component({
+  selector: 'app-chess-game',
+  standalone: true,
+  imports: [
+    CapturedPiecesComponent,
+    DurationPipe,
+    GameChessBoardComponent,
+    GameControlsComponent,
+    GameStatusComponent,
+    MoveHistoryComponent,
+    PlayerCardComponent,
+    ResultModalComponent,
+  ],
+  templateUrl: './chess-game.html',
+  styleUrl: './chess-game.scss',
+})
+export class ChessGameComponent implements OnInit {
+  private readonly chess = inject(ChessGameService);
+  private readonly players = inject(PlayerService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly state = this.chess.state;
+  readonly status = this.chess.status;
+  readonly whitePlayer = this.players.whitePlayer;
+  readonly blackPlayer = this.players.blackPlayer;
+  readonly elapsed = signal(0);
+  readonly activePlayer = computed(() => (this.status().currentTurn === 'white' ? this.whitePlayer() : this.blackPlayer()));
+
+  constructor() {
+    interval(1000)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.tickTimer());
+  }
+
+  ngOnInit(): void {
+    if (!this.state().startedAt) {
+      this.chess.startGame();
+    }
+    this.tickTimer();
+  }
+
+  playAgain(): void {
+    this.chess.resetGame();
+    this.tickTimer();
+  }
+
+  newMatch(): void {
+    void this.router.navigateByUrl('/setup');
+  }
+
+  resign(): void {
+    this.chess.resign(this.status().currentTurn);
+  }
+
+  private tickTimer(): void {
+    const startedAt = this.state().startedAt;
+    if (!startedAt) {
+      this.elapsed.set(0);
+      return;
+    }
+
+    this.elapsed.set((this.state().endedAt ?? Date.now()) - startedAt);
+  }
+}

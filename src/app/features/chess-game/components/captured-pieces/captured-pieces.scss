@@ -1,0 +1,37 @@
+.captured {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.capture-row {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+span,
+em {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.pieces {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-height: 1.8rem;
+}
+
+b {
+  color: var(--color-text);
+  font-size: 1.45rem;
+  line-height: 1;
+}

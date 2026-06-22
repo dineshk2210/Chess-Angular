@@ -1,0 +1,26 @@
+<section class="panel">
+  <header>
+    <h2>Moves</h2>
+    <span>{{ moves().length }}</span>
+  </header>
+  <div #scrollPanel class="moves" aria-live="polite">
+    <div class="move-row">
+      <span></span>
+      <span>White</span>
+      <span></span>
+      <span>Black</span>
+    </div>
+    @if (moves().length === 0) {
+      <p class="empty">No moves yet</p>
+    } @else {
+      @for (moveNumber of moveNumbers(); track moveNumber) {
+        <div class="move-row">
+          <span class="number">{{ moveNumber }}.</span>
+          <span>{{ whiteMoveAt(moveNumber)?.notation ?? '' }}</span>
+          <span class="number">{{ moveNumber }}.</span>
+          <span>{{ blackMoveAt(moveNumber)?.notation ?? '' }}</span>
+        </div>
+      }
+    }
+  </div>
+</section>
