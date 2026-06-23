@@ -23,20 +23,22 @@
 
     <fieldset>
       <legend>Choose Player 1 color</legend>
-      <label class="radio-card">
-        <input type="radio" formControlName="playerOneColor" value="random" />
-        <span>Random</span>
-      </label>
-      <label class="radio-card">
-        <input type="radio" formControlName="playerOneColor" value="white" />
-        <span>White</span>
-      </label>
-      <label class="radio-card">
-        <input type="radio" formControlName="playerOneColor" value="black" />
-        <span>Black</span>
-      </label>
+      <div class="color-selector">
+        <input id="random" type="radio" formControlName="playerOneColor" value="random"/>
+        <label for="random">Random</label>
+
+        <input id="white" type="radio" formControlName="playerOneColor" value="white"/>
+        <label for="white">White</label>
+
+        <input id="black" type="radio" formControlName="playerOneColor" value="black"/>
+        <label for="black">Black</label>
+      </div>
       <!-- <p>Player 2 plays {{ playerTwoColor }}.</p> -->
-       <p>Player 2 color depends on Player 1's choice.</p>
+      @if (setupForm.controls.playerOneColor.value === 'random') {
+        <p>Colors will be assigned randomly.</p>
+      } @else {
+        <p>Player 2 plays {{ playerTwoColor }}.</p>
+      }
     </fieldset>
 
     <div class="actions">

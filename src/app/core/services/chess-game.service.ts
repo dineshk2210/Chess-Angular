@@ -20,9 +20,21 @@ export class ChessGameService {
   readonly capturedPieces = computed(() => this.stateSignal().capturedPieces);
   readonly result = computed(() => this.stateSignal().result);
 
+  readonly whiteTime = signal(60);
+  readonly blackTime = signal(60);
+
+  private activeClock: GameColor = 'white';
+  private timerId?: number;
+
   startGame(): void {
     this.game = new Chess();
+    this.whiteTime.set(60);
+    this.blackTime.set(60);
+
+    this.activeClock = 'white';
     this.stateSignal.set(this.createState(Date.now()));
+
+    this.startClock();
   }
 
   resetGame(): void {
@@ -69,12 +81,13 @@ export class ChessGameService {
       this.clearSelection();
       return false;
     }
-
+    this.activeClock = this.activeClock === 'white' ? 'black' : 'white';
     this.syncState({ from: move.from, to: move.to });
     return true;
   }
 
   resign(color: GameColor): void {
+    this.stopClock();
     const winnerColor = color === 'white' ? 'black' : 'white';
     const result = this.createResult('manual', winnerColor);
     this.stateSignal.update((state) => ({
@@ -119,6 +132,10 @@ export class ChessGameService {
   private syncState(lastMove: { from: Square; to: Square } | null = null): void {
     const startedAt = this.stateSignal().startedAt ?? Date.now();
     const result = this.computeResult(startedAt);
+
+    if (result) {
+      this.stopClock(); 
+    }
 
     this.stateSignal.set(this.createState(startedAt, lastMove, result));
   }
@@ -337,4 +354,39 @@ export class ChessGameService {
   private formatResultType(resultType: GameResultType): string {
     return resultType.replaceAll('-', ' ');
   }
+
+  private startClock(): void {
+    this.stopClock();
+
+    this.timerId = window.setInterval(() => {
+      if (this.activeClock === 'white') {
+        const remaining = this.whiteTime();
+
+        if (remaining <= 0) {
+          this.stopClock();
+          this.resign('white');
+          return;
+        }
+
+        this.whiteTime.set(remaining - 1);
+      } else {
+        const remaining = this.blackTime();
+
+        if (remaining <= 0) {
+          this.stopClock();
+          this.resign('black');
+          return;
+        }
+
+        this.blackTime.set(remaining - 1);
+      }
+    }, 1000);
+  }
+
+  private stopClock(): void {
+    if (this.timerId) {
+      clearInterval(this.timerId);
+    }
+  }
+
 }

@@ -8,6 +8,7 @@ import { GameControlsComponent } from './components/game-controls/game-controls'
 import { GameStatusComponent } from './components/game-status/game-status';
 import { MoveHistoryComponent } from './components/move-history/move-history';
 import { PlayerCardComponent } from './components/player-card/player-card';
+import { ChessClock } from './components/chess-clock/chess-clock';
 import { ResultModalComponent } from './components/result-modal/result-modal';
 import { ChessGameService } from '../../core/services/chess-game.service';
 import { PlayerService } from '../../core/services/player.service';
@@ -24,6 +25,7 @@ import { DurationPipe } from '../../shared/pipes/duration.pipe';
     GameStatusComponent,
     MoveHistoryComponent,
     PlayerCardComponent,
+    ChessClock,
     ResultModalComponent,
   ],
   templateUrl: './chess-game.html',
@@ -34,6 +36,8 @@ export class ChessGameComponent implements OnInit {
   private readonly players = inject(PlayerService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  readonly whiteTime = this.chess.whiteTime;
+  readonly blackTime = this.chess.blackTime;
 
   readonly state = this.chess.state;
   readonly status = this.chess.status;

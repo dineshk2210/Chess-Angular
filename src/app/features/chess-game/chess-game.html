@@ -12,7 +12,8 @@
 
   <section class="game-layout">
     <aside class="left-rail">
-      <app-player-card [player]="whitePlayer()" [active]="status().currentTurn === 'white'" [inCheck]="status().inCheck && status().currentTurn === 'white'" />
+      <app-player-card [player]="whitePlayer()" [active]="status().currentTurn === 'white'" [inCheck]="status().inCheck && status().currentTurn === 'white'"  />
+      <app-chess-clock [time]="whiteTime()"/>
       <app-game-status [status]="status()" />
       <app-captured-pieces [captured]="state().capturedPieces" />
     </aside>
@@ -25,7 +26,8 @@
     </section>
 
     <aside class="right-rail">
-      <app-player-card [player]="blackPlayer()" [active]="status().currentTurn === 'black'" [inCheck]="status().inCheck && status().currentTurn === 'black'" />
+      <app-player-card [player]="blackPlayer()" [active]="status().currentTurn === 'black'" [inCheck]="status().inCheck && status().currentTurn === 'black'"/>
+      <app-chess-clock [time]="blackTime()"/>
       <app-move-history [moves]="state().moveHistory" />
       <app-game-controls (reset)="playAgain()" (newMatch)="newMatch()" (resign)="resign()" />
     </aside>
