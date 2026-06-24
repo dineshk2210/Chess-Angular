@@ -38,6 +38,7 @@ export class ChessGameComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   readonly whiteTime = this.chess.whiteTime;
   readonly blackTime = this.chess.blackTime;
+  readonly autoFlipBoard = this.chess.autoFlipBoard;
 
   readonly state = this.chess.state;
   readonly status = this.chess.status;
@@ -62,6 +63,12 @@ export class ChessGameComponent implements OnInit {
   playAgain(): void {
     this.chess.resetGame();
     this.tickTimer();
+  }
+
+  toggleAutoFlip(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+
+    this.chess.setAutoFlip(checked);
   }
 
   newMatch(): void {

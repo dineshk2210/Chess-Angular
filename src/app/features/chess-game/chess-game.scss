@@ -70,6 +70,19 @@ h1 {
   margin-top: 0.8rem;
 }
 
+.auto-flip-toggle {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.auto-flip-toggle input {
+  accent-color: var(--color-primary);
+}
+
 @media (max-width: 1120px) {
   .game-layout {
     grid-template-columns: minmax(0, 1fr);

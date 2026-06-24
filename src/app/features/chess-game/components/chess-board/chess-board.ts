@@ -13,12 +13,22 @@ import { ChessGameService } from '../../../../core/services/chess-game.service';
 export class GameChessBoardComponent {
   private readonly chess = inject(ChessGameService);
   readonly glyphs = PIECE_GLYPHS;
-  readonly board = this.chess.board;
+  // readonly board = this.chess.board;
+  // readonly orientation = this.chess.boardOrientation;
   readonly state = this.chess.state;
   readonly status = this.chess.status;
   readonly selectedSquare = computed(() => this.state().selectedSquare);
   readonly validMoves = computed(() => this.state().validMoves);
   private draggedSquare: Square | null = null;
+
+  readonly board = computed(() => {
+    const board = this.chess.board();
+    const orientation = this.chess.boardOrientation();
+
+    return orientation === 'white'
+      ? board
+      : [...board].reverse();
+  });
 
   select(square: Square): void {
     this.chess.selectSquare(square);

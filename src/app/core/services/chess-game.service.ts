@@ -13,6 +13,8 @@ export class ChessGameService {
 
   private readonly stateSignal = signal<ChessGameState>(this.createState());
 
+  readonly boardOrientation = signal<GameColor>('white');
+  readonly autoFlipBoard = signal(false);
   readonly state = this.stateSignal.asReadonly();
   readonly board = computed(() => this.stateSignal().board);
   readonly status = computed(() => this.stateSignal().status);
@@ -45,6 +47,23 @@ export class ChessGameService {
 
   setGameTime(minutes: number): void {
     this.gameTimeSeconds = minutes * 60;
+  }
+
+  setAutoFlip(enabled: boolean): void {
+    this.autoFlipBoard.set(enabled);
+    if (enabled) {
+      this.boardOrientation.set(
+        this.game.turn() === 'w'
+          ? 'white'
+          : 'black'
+      );
+    } else {
+      this.boardOrientation.set('white');
+    }
+  }
+
+  toggleAutoFlip(): void {
+    this.autoFlipBoard.update(v => !v);
   }
 
   selectSquare(square: Square): void {
@@ -86,6 +105,13 @@ export class ChessGameService {
     if (!move) {
       this.clearSelection();
       return false;
+    }
+    if (this.autoFlipBoard()) {
+      this.boardOrientation.set(
+        this.game.turn() === 'w'
+          ? 'white'
+          : 'black'
+      );
     }
     this.activeClock = this.activeClock === 'white' ? 'black' : 'white';
     this.syncState({ from: move.from, to: move.to });

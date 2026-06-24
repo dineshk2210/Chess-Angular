@@ -12,7 +12,7 @@
 
   <section class="game-layout">
     <aside class="left-rail">
-      <app-player-card [player]="whitePlayer()" [active]="status().currentTurn === 'white'" [inCheck]="status().inCheck && status().currentTurn === 'white'"  />
+      <app-player-card [player]="whitePlayer()" [active]="status().currentTurn === 'white'" [inCheck]="status().inCheck && status().currentTurn === 'white'"/>
       <app-chess-clock [time]="whiteTime()"/>
       <app-game-status [status]="status()" />
       <app-captured-pieces [captured]="state().capturedPieces" />
@@ -30,6 +30,15 @@
       <app-chess-clock [time]="blackTime()"/>
       <app-move-history [moves]="state().moveHistory" />
       <app-game-controls (reset)="playAgain()" (newMatch)="newMatch()" (resign)="resign()" />
+      <label class="auto-flip-toggle">
+        <input
+          type="checkbox"
+          [checked]="autoFlipBoard()"
+          (change)="toggleAutoFlip($event)"
+        />
+
+        <span>Auto Flip Board</span>
+      </label>
     </aside>
   </section>
 
