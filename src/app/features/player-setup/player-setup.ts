@@ -22,6 +22,8 @@ export class PlayerSetupComponent {
     playerOne: ['', [Validators.required, Validators.minLength(3)]],
     playerTwo: ['', [Validators.required, Validators.minLength(3)]],
     playerOneColor: ['random' as PlayerColor, Validators.required],
+
+    gameTime: [10, Validators.required],
   });
 
   get playerTwoColor(): PlayerColor {
@@ -38,6 +40,7 @@ export class PlayerSetupComponent {
 
     const playerOneColor =value.playerOneColor === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : value.playerOneColor;
     this.players.setPlayers(value.playerOne, value.playerTwo, playerOneColor);
+    this.chess.setGameTime(value.gameTime);
     this.chess.startGame();
     void this.router.navigateByUrl('/game');
   }

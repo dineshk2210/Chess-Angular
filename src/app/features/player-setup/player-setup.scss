@@ -77,7 +77,8 @@ small {
 //   padding: 0.75rem;
 // }
 
-.color-selector {
+.color-selector,
+.time-selector {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--color-border);
@@ -86,11 +87,13 @@ small {
   background: rgba(255, 255, 255, 0.04);
 }
 
-.color-selector input {
+.color-selector input,
+.time-selector input {
   display: none;
 }
 
-.color-selector label {
+.color-selector label,
+.time-selector label {
   align-items: center;
   cursor: pointer;
   display: flex;
@@ -102,18 +105,23 @@ small {
   user-select: none;
 }
 
-.color-selector label:not(:last-child) {
+.color-selector label:not(:last-child),
+.time-selector label:not(:last-child) {
   border-right: 1px solid var(--color-border);
 }
 
-.color-selector label:hover {
+.color-selector label:hover,
+.time-selector label:hover {
   background: rgba(255, 255, 255, 0.05);
 }
 
 /* Selected state */
 #random:checked + label,
 #white:checked + label,
-#black:checked + label {
+#black:checked + label,
+#ten:checked + label,
+#fifteen:checked + label,
+#twenty:checked + label {
   background: color-mix(
     in srgb,
     var(--color-primary) 20%,

@@ -23,13 +23,15 @@ export class ChessGameService {
   readonly whiteTime = signal(60);
   readonly blackTime = signal(60);
 
+  private gameTimeSeconds = 600;
+
   private activeClock: GameColor = 'white';
   private timerId?: number;
 
   startGame(): void {
     this.game = new Chess();
-    this.whiteTime.set(60);
-    this.blackTime.set(60);
+    this.whiteTime.set(this.gameTimeSeconds);
+    this.blackTime.set(this.gameTimeSeconds);
 
     this.activeClock = 'white';
     this.stateSignal.set(this.createState(Date.now()));
@@ -39,6 +41,10 @@ export class ChessGameService {
 
   resetGame(): void {
     this.startGame();
+  }
+
+  setGameTime(minutes: number): void {
+    this.gameTimeSeconds = minutes * 60;
   }
 
   selectSquare(square: Square): void {

@@ -22,7 +22,7 @@
     </label>
 
     <fieldset>
-      <legend>Choose Player 1 color</legend>
+      <legend>Choose Player 1 Color</legend>
       <div class="color-selector">
         <input id="random" type="radio" formControlName="playerOneColor" value="random"/>
         <label for="random">Random</label>
@@ -39,6 +39,20 @@
       } @else {
         <p>Player 2 plays {{ playerTwoColor }}.</p>
       }
+    </fieldset>
+
+    <fieldset>
+      <legend>Select Time</legend>
+      <div class="time-selector">
+        <input id="ten" type="radio" formControlName="gameTime" [value]="10"/>
+        <label for="ten">10 min</label>
+
+        <input id="fifteen" type="radio" formControlName="gameTime" [value]="15"/>
+        <label for="fifteen">15 min</label>
+
+        <input id="twenty" type="radio" formControlName="gameTime" [value]="20"/>
+        <label for="twenty">20 min</label>
+      </div>
     </fieldset>
 
     <div class="actions">
