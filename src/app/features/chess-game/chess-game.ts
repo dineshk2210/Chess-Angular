@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { interval } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,6 +11,7 @@ import { PlayerCardComponent } from './components/player-card/player-card';
 import { ChessClock } from './components/chess-clock/chess-clock';
 import { ResultModalComponent } from './components/result-modal/result-modal';
 import { ChessGameService } from '../../core/services/chess-game.service';
+import { LocalGameHistoryService } from '../../core/services/local-game-history.service';
 import { PlayerService } from '../../core/services/player.service';
 import { DurationPipe } from '../../shared/pipes/duration.pipe';
 
@@ -33,9 +34,11 @@ import { DurationPipe } from '../../shared/pipes/duration.pipe';
 })
 export class ChessGameComponent implements OnInit {
   private readonly chess = inject(ChessGameService);
+  private readonly history = inject(LocalGameHistoryService);
   private readonly players = inject(PlayerService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private savedResultKey = '';
   readonly whiteTime = this.chess.whiteTime;
   readonly blackTime = this.chess.blackTime;
   readonly autoFlipBoard = this.chess.autoFlipBoard;
@@ -51,6 +54,28 @@ export class ChessGameComponent implements OnInit {
     interval(1000)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.tickTimer());
+
+    effect(() => {
+      const state = this.state();
+
+      if (!state.result || !state.endedAt) {
+        return;
+      }
+
+      const resultKey = `${state.endedAt}-${state.result.resultType}-${state.result.moveCount}`;
+      if (this.savedResultKey === resultKey) {
+        return;
+      }
+
+      this.savedResultKey = resultKey;
+      this.history.saveCompletedGame({
+        result: state.result,
+        whitePlayer: this.whitePlayer(),
+        blackPlayer: this.blackPlayer(),
+        initialTime: this.chess.getGameTimeMinutes(),
+        endedAt: state.endedAt,
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -61,6 +86,7 @@ export class ChessGameComponent implements OnInit {
   }
 
   playAgain(): void {
+    this.savedResultKey = '';
     this.chess.resetGame();
     this.tickTimer();
   }
@@ -73,6 +99,10 @@ export class ChessGameComponent implements OnInit {
 
   newMatch(): void {
     void this.router.navigateByUrl('/setup');
+  }
+
+  goToProfile(): void {
+    void this.router.navigateByUrl('/profile');
   }
 
   resign(): void {

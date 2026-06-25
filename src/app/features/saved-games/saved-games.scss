@@ -1,0 +1,11 @@
+@use '../game-history/game-history.scss';
+
+.game-card p {
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: .75rem;
+}

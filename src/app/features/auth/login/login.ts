@@ -1,7 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-login',
@@ -17,6 +19,11 @@ import { RouterLink } from '@angular/router';
 export class Login {
 
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly router = inject(Router);
+  error = '';
+  loading = false;
 
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -29,12 +36,26 @@ export class Login {
       return;
     }
 
-    console.log(this.loginForm.getRawValue());
-
-    // Backend call later
-  }
-
-  loginWithGoogle(): void {
-    console.log('Google Login');
+    this.error = '';
+    this.loading = true;
+    const value = this.loginForm.getRawValue();
+    this.auth
+      .login({
+        email: value.email.trim().toLowerCase(),
+        password: value.password.trim(),
+      })
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        }),
+      )
+      .subscribe({
+        next: () => void this.router.navigateByUrl('/profile'),
+        error: (error) => {
+          this.error = error?.error?.message ?? 'Invalid email or password.';
+          this.cdr.detectChanges();
+        },
+      });
   }
 }

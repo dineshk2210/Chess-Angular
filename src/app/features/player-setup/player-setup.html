@@ -7,7 +7,7 @@
 
     <label>
       <span>Player 1 Name</span>
-      <input type="text" formControlName="playerOne" autocomplete="name" />
+      <input type="text" formControlName="playerOne" autocomplete="name" [readonly]="!!currentUser()" />
       @if (setupForm.controls.playerOne.touched && setupForm.controls.playerOne.invalid) {
         <small>Enter Player 1 Name.</small>
       }
@@ -56,8 +56,12 @@
     </fieldset>
 
     <div class="actions">
-      <a routerLink="/" class="button secondary">Back</a>
+      <a [routerLink]="backRoute" class="button secondary">Back</a>
       <button type="submit">Start Match</button>
     </div>
+
+    @if (error) {
+      <small class="form-error">{{ error }}</small>
+    }
   </form>
 </main>

@@ -49,6 +49,10 @@ export class ChessGameService {
     this.gameTimeSeconds = minutes * 60;
   }
 
+  getGameTimeMinutes(): number {
+    return Math.round(this.gameTimeSeconds / 60);
+  }
+
   setAutoFlip(enabled: boolean): void {
     this.autoFlipBoard.set(enabled);
     if (enabled) {

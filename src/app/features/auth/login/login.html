@@ -1,6 +1,7 @@
 <main class="login-page">
 
   <div class="login-card">
+    <a routerLink="/" class="back-link">Back to home</a>
 
     <h1>Welcome Back</h1>
 
@@ -32,27 +33,17 @@
 
       </label>
 
-      <button type="submit">
+      @if (error) {
+        <p class="form-message error">{{ error }}</p>
+      }
 
-        Login
+      <button type="submit" [disabled]="loading">
+
+        {{ loading ? 'Signing in...' : 'Login' }}
 
       </button>
 
     </form>
-
-    <div class="divider">
-
-      <span>OR</span>
-
-    </div>
-
-    <button
-      class="google-button"
-      (click)="loginWithGoogle()">
-
-      Continue with Google
-
-    </button>
 
     <p class="signup-text">
 

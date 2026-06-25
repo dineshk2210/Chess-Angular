@@ -1,13 +1,26 @@
 export interface User {
+  id: string;
+  username: string;
+  email?: string;
+  avatar?: string;
+  rating?: number;
+  isOnline?: boolean;
+  createdAt?: string;
+  token?: string;
+}
 
-    id: string;
+export interface AuthResponse {
+  success: boolean;
+  token: string;
+  user: User;
+}
 
-    username: string;
+export interface UsersResponse {
+  success: boolean;
+  users: User[];
+}
 
-    email: string;
-
-    avatar?: string;
-
-    token?: string;
-
+export interface UserResponse {
+  success: boolean;
+  user: User;
 }

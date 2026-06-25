@@ -4,10 +4,21 @@
       <span class="logo" aria-hidden="true">♞</span>
       <p>Angular Chess</p>
     </div>
+    <nav class="home-nav" aria-label="Account">
+      @if (currentUser(); as user) {
+        <a routerLink="/profile" class="user-chip" aria-label="Open profile">
+          <span class="user-logo" aria-hidden="true">{{ user.username.slice(0, 1) }}</span>
+          <span>{{ user.username }}</span>
+        </a>
+      } @else {
+        <a routerLink="/login" class="login-link">Login</a>
+        <a routerLink="/signup" class="signup-link">Sign Up</a>
+      }
+    </nav>
     <div class="hero-copy">
       <h1>Chess</h1>
       <p>Play a match with your friend.</p>
-      <button type="button" (click)="startGame()">Start Game</button>
+      <button type="button" (click)="startGame()">Start Local Game</button>
     </div>
     <div class="board-wrap landing-board" aria-hidden="true">
       <div class="board" role="presentation">

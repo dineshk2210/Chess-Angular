@@ -1,6 +1,7 @@
 <main class="signup-page">
 
   <div class="signup-card">
+    <a routerLink="/" class="back-link">Back to home</a>
 
     <h1>Create Account</h1>
 
@@ -52,27 +53,21 @@
 
       </label>
 
-      <button type="submit">
+      @if (error) {
+        <p class="form-message error">{{ error }}</p>
+      }
 
-        Create Account
+      @if (success) {
+        <p class="form-message success">{{ success }}</p>
+      }
+
+      <button type="submit" [disabled]="loading">
+
+        {{ loading ? 'Creating...' : 'Create Account' }}
 
       </button>
 
     </form>
-
-    <div class="divider">
-
-      <span>OR</span>
-
-    </div>
-
-    <button
-      class="google-button"
-      (click)="signupWithGoogle()">
-
-      Continue with Google
-
-    </button>
 
     <p class="login-text">
 

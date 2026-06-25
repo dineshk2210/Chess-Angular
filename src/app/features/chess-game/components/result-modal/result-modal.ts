@@ -13,4 +13,5 @@ export class ResultModalComponent {
   readonly result = input.required<GameResult | null>();
   readonly playAgain = output<void>();
   readonly newMatch = output<void>();
+  readonly profile = output<void>();
 }

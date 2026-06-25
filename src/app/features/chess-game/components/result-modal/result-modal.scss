@@ -60,12 +60,13 @@ dd {
 }
 
 .actions {
-  display: flex;
+  display: grid;
   gap: 0.7rem;
+  grid-template-columns: repeat(3, 1fr);
 }
 
 button {
-  flex: 1;
+  min-width: 0;
 }
 
 .secondary {

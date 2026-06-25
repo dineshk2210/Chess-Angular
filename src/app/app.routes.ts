@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/guards/auth.guard';
 import { playersReadyGuard } from './core/guards/players-ready.guard';
 import { HomeComponent } from './features/home/home';
 import { PlayerSetupComponent } from './features/player-setup/player-setup';
@@ -10,16 +11,32 @@ export const routes: Routes = [
     title: 'Chess',
   },
   {
-      path: 'login',
-      loadComponent: () =>
-          import('./features/auth/login/login')
-              .then(m => m.Login)
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
   {
-      path: 'signup',
-      loadComponent: () =>
-          import('./features/auth/signup/signup')
-              .then(m => m.Signup)
+    path: 'signup',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/signup/signup').then((m) => m.Signup),
+  },
+  {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/profile/profile').then((m) => m.ProfileComponent),
+    title: 'Profile',
+  },
+  {
+    path: 'history',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/game-history/game-history').then((m) => m.GameHistoryComponent),
+    title: 'Game History',
+  },
+  {
+    path: 'saved-games',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/saved-games/saved-games').then((m) => m.SavedGamesComponent),
+    title: 'Saved Games',
   },
   {
     path: 'setup',

@@ -1,14 +1,19 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { FILES, PIECE_GLYPHS } from '../../core/constants/chess.constants';
+import { AuthService } from '../../core/services/auth';
 
 @Component({
   selector: 'app-home',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class HomeComponent {
+  private readonly auth = inject(AuthService);
+  readonly currentUser = this.auth.currentUser;
+
   private readonly blackBackRank = [
     PIECE_GLYPHS.black.r,
     PIECE_GLYPHS.black.n,

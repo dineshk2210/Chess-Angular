@@ -1,0 +1,117 @@
+<main class="profile-page">
+  <section class="profile-hero">
+    <div class="profile-header">
+      <div class="avatar">
+        @if (profile?.avatar) {
+          <img [src]="profile?.avatar" alt="" />
+        } @else {
+          <span>{{ profile?.username?.slice(0, 1) ?? 'P' }}</span>
+        }
+      </div>
+
+      <div>
+        <!-- <p class="eyebrow">Player profile</p> -->
+        <h1>{{ profile?.username ?? 'Player' }}</h1>
+        <p>{{ profile?.email }}</p>
+      </div>
+
+      <div class="hero-actions">
+        <a routerLink="/setup" class="button">New Game</a>
+        <button type="button" class="secondary" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile-content">
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
+    <div class="stats">
+      <div>
+        <span>Rating</span>
+        <strong>{{ profile?.rating ?? 1200 }}</strong>
+      </div>
+      <div>
+        <span>Joined</span>
+        <strong>{{ profile?.createdAt ? (profile?.createdAt | date: 'mediumDate') : 'Loading...' }}</strong>
+      </div>
+      <div>
+        <span>Local games</span>
+        <strong>{{ localGameCount }}</strong>
+      </div>
+      <div>
+        <span>Win rate</span>
+        <strong>{{ winRate }}%</strong>
+      </div>
+    </div>
+
+    <section class="dashboard-grid">
+      <article class="performance-panel">
+        <div>
+          <p class="eyebrow">Performance</p>
+          <h2>{{ wins }}W {{ losses }}L {{ draws }}D</h2>
+        </div>
+        <div class="form-row" aria-label="Recent form">
+          @for (mark of formLabel.split(' '); track $index) {
+            <span [class.win]="mark === 'W'" [class.loss]="mark === 'L'" [class.draw]="mark === 'D'">{{ mark }}</span>
+          }
+        </div>
+        <dl>
+          <div>
+            <dt>Latest opponent</dt>
+            <dd>{{ latestOpponent }}</dd>
+          </div>
+          <div>
+            <dt>Rating change</dt>
+            <dd>{{ recentGames[0]?.ratingChange ? (recentGames[0]!.ratingChange! > 0 ? '+' + recentGames[0]!.ratingChange : recentGames[0]!.ratingChange) : '0' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="recent-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Recent local games</p>
+            <h2>Latest results</h2>
+          </div>
+          <a routerLink="/history">View all</a>
+        </div>
+
+        @if (recentGames.length === 0) {
+          <p class="empty-state">Play a match to start building your record.</p>
+        } @else {
+          <div class="recent-list">
+            @for (game of recentGames; track game.id) {
+              <div class="recent-game">
+                <span [class]="resultClass(game)">{{ resultLabel(game) }}</span>
+                <strong>{{ game.opponent }}</strong>
+                <small>{{ game.createdAt | date: 'mediumDate' }}</small>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    </section>
+
+    <div class="action-grid">
+      <a routerLink="/setup" class="action-card">
+        <span aria-hidden="true">+</span>
+        <strong>New Game</strong>
+        <small>Start a local match with Player 2 on this device.</small>
+      </a>
+
+      <a routerLink="/history" class="action-card">
+        <span aria-hidden="true">H</span>
+        <strong>Game History</strong>
+        <small>Review local results, rating shifts, and time controls.</small>
+      </a>
+
+      <a routerLink="/" class="action-card">
+        <span aria-hidden="true">C</span>
+        <strong>Chess Home</strong>
+        <small>Return to the board preview and landing screen.</small>
+      </a>
+    </div>
+  </section>
+</main>

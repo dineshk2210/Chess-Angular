@@ -1,7 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-signup',
@@ -17,6 +19,11 @@ import { RouterLink } from '@angular/router';
 export class Signup {
 
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  error = '';
+  success = '';
+  loading = false;
 
   readonly signupForm = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3)]],
@@ -32,17 +39,38 @@ export class Signup {
       return;
     }
 
-    if (
-      this.signupForm.value.password !==
-      this.signupForm.value.confirmPassword
-    ) {
-      alert('Passwords do not match');
+    this.error = '';
+    this.success = '';
+
+    const value = this.signupForm.getRawValue();
+
+    const username = value.username.trim();
+    const email = value.email.trim().toLowerCase();
+    const password = value.password.trim();
+    const confirmPassword = value.confirmPassword.trim();
+
+    if (password !== confirmPassword) {
+      this.error = 'Passwords do not match.';
       return;
     }
 
-    console.log(this.signupForm.getRawValue());
-
-    // Backend later
+    this.loading = true;
+    this.auth
+      .signup({
+        username,
+        email,
+        password,
+      })
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: () => {
+          this.success = 'Account created. Please log in.';
+          setTimeout(() => void this.router.navigateByUrl('/login'), 650);
+        },
+        error: (error) => {
+          this.error = error?.error?.message ?? 'Unable to create account.';
+        },
+      });
   }
 
   signupWithGoogle(): void {

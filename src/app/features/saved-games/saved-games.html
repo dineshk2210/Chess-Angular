@@ -1,0 +1,34 @@
+<main class="list-page">
+  <section class="list-header">
+    <div>
+      <p class="eyebrow">Continue</p>
+      <h1>Saved Games</h1>
+    </div>
+    <a routerLink="/profile" class="button secondary">Profile</a>
+  </section>
+
+  @if (loading) {
+    <p class="muted">Loading saved games...</p>
+  } @else if (error) {
+    <p class="error">{{ error }}</p>
+  } @else if (savedGames().length === 0) {
+    <p class="muted">No saved games yet.</p>
+  }
+
+  <section class="game-grid">
+    @for (game of savedGames(); track game.id) {
+      <article class="game-card">
+        <div>
+          <span>{{ game.createdAt | date: 'mediumDate' }}</span>
+          <strong>{{ game.status }}</strong>
+        </div>
+        <h2>You vs {{ game.opponent }}</h2>
+        <p>{{ game.totalMoves }} moves played with a {{ game.initialTime }} minute clock.</p>
+        <div class="actions">
+          <a [routerLink]="['/game', game.id]" class="button">Resume</a>
+          <button type="button" class="secondary">Delete</button>
+        </div>
+      </article>
+    }
+  </section>
+</main>
