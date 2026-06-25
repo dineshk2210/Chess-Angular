@@ -18,36 +18,37 @@ Current scope:
 ```text
 D:\Projects\Chess Game
   Chess-Angular/
-    src/app/
-      core/
-        guards/
-        interceptors/
-        models/
-        services/
-      features/
-        auth/
-        chess-game/
-        game-history/
-        game-result/
-        home/
-        player-setup/
-        profile/
-        saved-games/
-      shared/
-    docs/
-      PROJECT_ONBOARDING.md
+    frontend/
+      src/app/
+        core/
+          guards/
+          interceptors/
+          models/
+          services/
+        features/
+          auth/
+          chess-game/
+          game-history/
+          game-result/
+          home/
+          player-setup/
+          profile/
+          saved-games/
+        shared/
+      docs/
+        PROJECT_ONBOARDING.md
 
-  chess-backend/
-    src/
-      config/
-      controllers/
-      dto/
-      entities/
-      enums/
-      middleware/
-      routes/
-      services/
-      utils/
+    backend/
+      src/
+        config/
+        controllers/
+        dto/
+        entities/
+        enums/
+        middleware/
+        routes/
+        services/
+        utils/
 ```
 
 ## Technology Stack
@@ -97,7 +98,7 @@ The setup page intentionally stays simple:
 
 ## Route Map
 
-Source: `Chess-Angular/src/app/app.routes.ts`
+Source: `frontend/src/app/app.routes.ts`
 
 | Route | Component | Guard | Purpose |
 |---|---|---|---|
@@ -117,7 +118,7 @@ There is no `/game/:id` online route in the current frontend flow.
 
 ### `AuthService`
 
-Source: `Chess-Angular/src/app/core/services/auth.ts`
+Source: `frontend/src/app/core/services/auth.ts`
 
 Responsibilities:
 
@@ -132,7 +133,7 @@ Responsibilities:
 
 ### `authInterceptor`
 
-Source: `Chess-Angular/src/app/core/interceptors/auth.interceptor.ts`
+Source: `frontend/src/app/core/interceptors/auth.interceptor.ts`
 
 Adds this header to backend requests when a token exists:
 
@@ -144,7 +145,7 @@ The interceptor is registered in `app.config.ts` through `provideHttpClient(with
 
 ### `UserApiService`
 
-Source: `Chess-Angular/src/app/core/services/user-api.service.ts`
+Source: `frontend/src/app/core/services/user-api.service.ts`
 
 Responsibilities:
 
@@ -156,7 +157,7 @@ Responsibilities:
 
 ### `GameApiService`
 
-Source: `Chess-Angular/src/app/core/services/game-api.service.ts`
+Source: `frontend/src/app/core/services/game-api.service.ts`
 
 Responsibilities:
 
@@ -168,7 +169,7 @@ Current local chess gameplay does not call `createGame()` or `makeMove()` on the
 
 ### `PlayerService`
 
-Source: `Chess-Angular/src/app/core/services/player.service.ts`
+Source: `frontend/src/app/core/services/player.service.ts`
 
 Stores two local players in Angular signals:
 
@@ -180,7 +181,7 @@ Stores two local players in Angular signals:
 
 ### `ChessGameService`
 
-Source: `Chess-Angular/src/app/core/services/chess-game.service.ts`
+Source: `frontend/src/app/core/services/chess-game.service.ts`
 
 This is the local game engine adapter:
 
@@ -292,7 +293,7 @@ The backend has enough structure for future multiplayer or persisted games, but 
 Frontend:
 
 ```bash
-cd Chess-Angular
+cd Chess-Angular/frontend
 npm install
 npm start
 ```
@@ -300,7 +301,7 @@ npm start
 Backend:
 
 ```bash
-cd chess-backend
+cd Chess-Angular/backend
 npm install
 npm run dev
 ```
@@ -312,14 +313,14 @@ Backend environment variables are loaded with `dotenv`. Ensure PostgreSQL connec
 Frontend production build:
 
 ```bash
-cd Chess-Angular
+cd Chess-Angular/frontend
 npm run build
 ```
 
 Backend TypeScript build:
 
 ```bash
-cd chess-backend
+cd Chess-Angular/backend
 npm run build
 ```
 
@@ -340,16 +341,16 @@ Read these files first:
 
 | Step | File |
 |---:|---|
-| 1 | `Chess-Angular/src/app/app.routes.ts` |
-| 2 | `Chess-Angular/src/app/core/services/auth.ts` |
-| 3 | `Chess-Angular/src/app/core/interceptors/auth.interceptor.ts` |
-| 4 | `Chess-Angular/src/app/features/player-setup/player-setup.ts` |
-| 5 | `Chess-Angular/src/app/core/services/player.service.ts` |
-| 6 | `Chess-Angular/src/app/core/services/chess-game.service.ts` |
-| 7 | `chess-backend/src/app.ts` |
-| 8 | `chess-backend/src/routes/auth.routes.ts` |
-| 9 | `chess-backend/src/routes/user.routes.ts` |
-| 10 | `chess-backend/src/routes/game.routes.ts` |
+| 1 | `frontend/src/app/app.routes.ts` |
+| 2 | `frontend/src/app/core/services/auth.ts` |
+| 3 | `frontend/src/app/core/interceptors/auth.interceptor.ts` |
+| 4 | `frontend/src/app/features/player-setup/player-setup.ts` |
+| 5 | `frontend/src/app/core/services/player.service.ts` |
+| 6 | `frontend/src/app/core/services/chess-game.service.ts` |
+| 7 | `backend/src/app.ts` |
+| 8 | `backend/src/routes/auth.routes.ts` |
+| 9 | `backend/src/routes/user.routes.ts` |
+| 10 | `backend/src/routes/game.routes.ts` |
 
 ## Key Takeaways
 
