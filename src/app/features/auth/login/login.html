@@ -1,0 +1,71 @@
+<main class="login-page">
+
+  <div class="login-card">
+
+    <h1>Welcome Back</h1>
+
+    <p>
+      Sign in to continue your chess journey.
+    </p>
+
+    <form
+      [formGroup]="loginForm"
+      (ngSubmit)="login()">
+
+      <label>
+
+        <span>Email</span>
+
+        <input
+          type="email"
+          formControlName="email">
+
+      </label>
+
+      <label>
+
+        <span>Password</span>
+
+        <input
+          type="password"
+          formControlName="password">
+
+      </label>
+
+      <button type="submit">
+
+        Login
+
+      </button>
+
+    </form>
+
+    <div class="divider">
+
+      <span>OR</span>
+
+    </div>
+
+    <button
+      class="google-button"
+      (click)="loginWithGoogle()">
+
+      Continue with Google
+
+    </button>
+
+    <p class="signup-text">
+
+      Don't have an account?
+
+      <a routerLink="/signup">
+
+        Create Account
+
+      </a>
+
+    </p>
+
+  </div>
+
+</main>

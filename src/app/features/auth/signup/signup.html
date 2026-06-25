@@ -1,0 +1,91 @@
+<main class="signup-page">
+
+  <div class="signup-card">
+
+    <h1>Create Account</h1>
+
+    <p>
+      Start your chess journey today.
+    </p>
+
+    <form
+      [formGroup]="signupForm"
+      (ngSubmit)="signup()">
+
+      <label>
+
+        <span>Username</span>
+
+        <input
+          type="text"
+          formControlName="username">
+
+      </label>
+
+      <label>
+
+        <span>Email</span>
+
+        <input
+          type="email"
+          formControlName="email">
+
+      </label>
+
+      <label>
+
+        <span>Password</span>
+
+        <input
+          type="password"
+          formControlName="password">
+
+      </label>
+
+      <label>
+
+        <span>Confirm Password</span>
+
+        <input
+          type="password"
+          formControlName="confirmPassword">
+
+      </label>
+
+      <button type="submit">
+
+        Create Account
+
+      </button>
+
+    </form>
+
+    <div class="divider">
+
+      <span>OR</span>
+
+    </div>
+
+    <button
+      class="google-button"
+      (click)="signupWithGoogle()">
+
+      Continue with Google
+
+    </button>
+
+    <p class="login-text">
+
+      Already have an account?
+
+      <a routerLink="/login">
+
+        Login
+
+      </a>
+
+    </p>
+
+  </div>
+
+</main>
