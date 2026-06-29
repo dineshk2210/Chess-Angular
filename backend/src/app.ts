@@ -1,17 +1,3 @@
-// const express = require('express');
-// const cors = require('cors');
-
-// const gameRoutes = require('./routes/game.routes');
-
-// const app = express();
-
-// app.use(cors());
-// app.use(express.json());
-
-// app.use('/api/games', gameRoutes);
-
-// module.exports = app;
-
 import express from 'express';
 import cors from 'cors';
 import { errorMiddleware } from './middleware/error.middleware';

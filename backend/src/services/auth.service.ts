@@ -74,7 +74,7 @@ export class AuthService {
     if (!user) {
       throw new AppError(
             401,
-            'Invalid email or password'
+            'Invalid email'
         );
     }
 
@@ -86,7 +86,7 @@ export class AuthService {
     if (!isPasswordCorrect) {
       throw new AppError(
             401,
-            'Invalid email or password'
+            'Invalid password'
         );
     }
     

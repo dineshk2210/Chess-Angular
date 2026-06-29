@@ -181,21 +181,21 @@ h1 {
   justify-self: center;
 }
 
-@keyframes float-light {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
+// @keyframes float-light {
+//   from {
+//     transform: translate3d(0, 0, 0);
+//   }
 
-  to {
-    transform: translate3d(1.5rem, -1rem, 0);
-  }
-}
+//   to {
+//     transform: translate3d(1.5rem, -1rem, 0);
+//   }
+// }
 
-@keyframes board-breathe {
-  50% {
-    transform: translateY(-.35rem);
-  }
-}
+// @keyframes board-breathe {
+//   50% {
+//     transform: translateY(-.35rem);
+//   }
+// }
 
 @media (max-width: 900px) {
   .hero {

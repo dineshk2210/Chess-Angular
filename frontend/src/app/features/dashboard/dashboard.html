@@ -1,0 +1,320 @@
+<div class="dashboard">
+
+  <!-- ================= Header ================= -->
+
+  <header class="dashboard-header">
+
+    <div class="header-left">
+      <h1>♟ Chess Arena</h1>
+      <p>Welcome back, {{ username() }} 👋</p>
+    </div>
+
+    <div class="header-right">
+
+      <button class="profile-btn" (click)="navigate('/profile')">
+        <!-- <lucide-icon [img]="User"></lucide-icon> -->
+        Profile
+      </button>
+
+      <button class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- ================= Hero ================= -->
+
+  <section class="hero">
+
+    <div class="hero-content">
+
+      <h2>
+        Ready for your next victory?
+      </h2>
+
+      <p>
+        Continue improving your rating and challenge yourself.
+      </p>
+
+      <button class="hero-btn"
+              (click)="navigate('/setup')">
+
+        Start New Match
+
+        <!-- <lucide-icon
+          [img]="ChevronRight">
+        </lucide-icon> -->
+
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= Stats ================= -->
+
+  <section class="stats-grid">
+
+    <div
+      class="stat-card"
+      *ngFor="let stat of stats()">
+
+      <div
+        class="icon-wrapper"
+        [style.background]="stat.color">
+
+        <!-- <lucide-icon
+          [img]="stat.icon">
+        </lucide-icon> -->
+
+      </div>
+
+      <div>
+
+        <span class="stat-title">
+
+          {{ stat.title }}
+
+        </span>
+
+        <h3>
+
+          {{ stat.value }}
+
+        </h3>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- ================= Continue Game ================= -->
+
+  <section
+    class="continue-card"
+    *ngIf="hasSavedGame()">
+
+    <div>
+
+      <h2>
+
+        Continue Last Match
+
+      </h2>
+
+      <p>
+
+        Opponent :
+        {{ savedGame().opponent }}
+
+      </p>
+
+      <p>
+
+        Move :
+        {{ savedGame().move }}
+
+      </p>
+
+      <div class="timers">
+
+        <span>
+
+          White :
+          {{ savedGame().whiteTime }}
+
+        </span>
+
+        <span>
+
+          Black :
+          {{ savedGame().blackTime }}
+
+        </span>
+
+      </div>
+
+    </div>
+
+    <button
+      class="resume-btn"
+      (click)="continueGame()">
+
+      Resume
+
+      <!-- <lucide-icon
+        [img]="Play">
+      </lucide-icon> -->
+
+    </button>
+
+  </section>
+
+
+
+  <!-- ================= Quick Actions ================= -->
+
+  <section class="actions-section">
+
+    <h2>
+
+      Quick Actions
+
+    </h2>
+
+    <div class="actions-grid">
+
+      <div
+        class="action-card"
+        *ngFor="let action of actions()"
+        (click)="navigate(action.route)">
+
+        <div class="action-icon">
+
+          <!-- <lucide-icon
+            [img]="action.icon">
+          </lucide-icon> -->
+
+        </div>
+
+        <h3>
+
+          {{ action.title }}
+
+        </h3>
+
+        <p>
+
+          {{ action.subtitle }}
+
+        </p>
+
+        <button>
+
+          Open
+
+          <!-- <lucide-icon
+            [img]="ChevronRight">
+          </lucide-icon> -->
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- ================= Recent Games ================= -->
+
+  <section class="history-section">
+
+    <div class="section-title">
+
+      <h2>
+
+        Recent Games
+
+      </h2>
+
+      <button
+        (click)="navigate('/history')">
+
+        View All
+
+      </button>
+
+    </div>
+
+    <table>
+
+      <thead>
+
+      <tr>
+
+        <th>
+
+          Opponent
+
+        </th>
+
+        <th>
+
+          Color
+
+        </th>
+
+        <th>
+
+          Result
+
+        </th>
+
+        <th>
+
+          Date
+
+        </th>
+
+      </tr>
+
+      </thead>
+
+      <tbody>
+
+      <tr
+        *ngFor="let game of recentGames()">
+
+        <td>
+
+          {{ game.opponent }}
+
+        </td>
+
+        <td>
+
+          {{ game.color }}
+
+        </td>
+
+        <td>
+
+          <span
+            class="result"
+            [ngClass]="{
+              win: game.result === 'Win',
+              loss: game.result === 'Loss',
+              draw: game.result === 'Draw'
+            }">
+
+            {{ game.result }}
+
+          </span>
+
+        </td>
+
+        <td>
+
+          {{ game.date }}
+
+        </td>
+
+      </tr>
+
+      </tbody>
+
+    </table>
+
+  </section>
+
+
+</div>
