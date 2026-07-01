@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { GameHistoryItem } from '../../core/models/api-game.model';
 import { User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth';
-import { LocalGameHistoryService } from '../../core/services/local-game-history.service';
+import { GameApiService } from '../../core/services/game-api.service';
 import { UserApiService } from '../../core/services/user-api.service';
 
 @Component({
@@ -16,26 +17,27 @@ import { UserApiService } from '../../core/services/user-api.service';
 })
 export class ProfileComponent implements OnInit {
   private readonly auth = inject(AuthService);
-  private readonly history = inject(LocalGameHistoryService);
+  private readonly games = inject(GameApiService);
   private readonly router = inject(Router);
   private readonly users = inject(UserApiService);
-  profile: User | null = this.auth.currentUser();
-  recentGames: GameHistoryItem[] = [];
-  localGameCount = 0;
-  wins = 0;
-  losses = 0;
-  draws = 0;
-  error = '';
+  readonly profile = signal<User | null>(this.auth.currentUser());
+  readonly recentGames = signal<GameHistoryItem[]>([]);
+  readonly localGameCount = signal(0);
+  readonly wins = signal(0);
+  readonly losses = signal(0);
+  readonly draws = signal(0);
+  readonly error = signal('');
 
   ngOnInit(): void {
-    this.refreshLocalStats();
+    this.refreshGameStats();
 
     this.users.getProfile().subscribe({
       next: (response) => {
-        this.profile = this.auth.withLocalRating(response.user);
+        this.profile.set(this.auth.withLocalRating(response.user));
+        this.refreshGameStats();
       },
       error: () => {
-        this.error = 'Unable to load profile right now.';
+        this.error.set('Unable to load profile right now.');
       },
     });
   }
@@ -46,28 +48,28 @@ export class ProfileComponent implements OnInit {
   }
 
   get winRate(): number {
-    return this.localGameCount === 0 ? 0 : Math.round((this.wins / this.localGameCount) * 100);
+    return this.localGameCount() === 0 ? 0 : Math.round((this.wins() / this.localGameCount()) * 100);
   }
 
   get formLabel(): string {
-    if (this.recentGames.length === 0) {
+    if (this.recentGames().length === 0) {
       return 'No games yet';
     }
 
-    return this.recentGames
+    return this.recentGames()
       .slice(0, 5)
       .map((game) => {
         if (game.winner === 'Draw') {
           return 'D';
         }
 
-        return game.winner === this.profile?.username ? 'W' : 'L';
+        return game.winner === this.profile()?.username ? 'W' : 'L';
       })
       .join(' ');
   }
 
   get latestOpponent(): string {
-    return this.recentGames[0]?.opponent ?? 'Start a match';
+    return this.recentGames()[0]?.opponent ?? 'Start a match';
   }
 
   resultClass(game: GameHistoryItem): string {
@@ -75,7 +77,7 @@ export class ProfileComponent implements OnInit {
       return 'draw';
     }
 
-    return game.winner === this.profile?.username ? 'win' : 'loss';
+    return game.winner === this.profile()?.username ? 'win' : 'loss';
   }
 
   resultLabel(game: GameHistoryItem): string {
@@ -83,17 +85,24 @@ export class ProfileComponent implements OnInit {
       return 'Draw';
     }
 
-    return game.winner === this.profile?.username ? 'Win' : 'Loss';
+    return game.winner === this.profile()?.username ? 'Win' : 'Loss';
   }
 
-  private refreshLocalStats(): void {
-    const games = this.history.getHistory();
-    const username = this.profile?.username;
+  private refreshGameStats(): void {
+    this.games.getHistory().pipe(
+      catchError(() => of({ success: false, history: [] as GameHistoryItem[] })),
+    ).subscribe((response) => {
+      this.applyGameStats(response.history);
+    });
+  }
 
-    this.recentGames = games.slice(0, 4);
-    this.localGameCount = games.length;
-    this.draws = games.filter((game) => game.winner === 'Draw').length;
-    this.wins = username ? games.filter((game) => game.winner === username).length : 0;
-    this.losses = Math.max(0, this.localGameCount - this.wins - this.draws);
+  private applyGameStats(games: GameHistoryItem[]): void {
+    const username = this.profile()?.username;
+
+    this.recentGames.set(games.slice(0, 4));
+    this.localGameCount.set(games.length);
+    this.draws.set(games.filter((game) => game.winner === 'Draw').length);
+    this.wins.set(username ? games.filter((game) => game.winner === username).length : 0);
+    this.losses.set(Math.max(0, this.localGameCount() - this.wins() - this.draws()));
   }
 }

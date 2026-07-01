@@ -236,6 +236,16 @@ export class GameService {
 
     async getGameHistory(userId: string) {
 
+        const currentUser = await this.userRepository.findOne({
+            where: {
+                id: userId,
+            },
+        });
+
+        if (!currentUser) {
+            throw new AppError(404, 'Current user not found');
+        }
+
         const games = await this.gameRepository.find({
 
             where: [
@@ -249,6 +259,14 @@ export class GameService {
                         id: userId,
                     },
                 },
+                {
+                    isLocalGame: true,
+                    localWhitePlayerName: currentUser.username,
+                },
+                {
+                    isLocalGame: true,
+                    localBlackPlayerName: currentUser.username,
+                },
             ],
 
             order: {
@@ -261,22 +279,36 @@ export class GameService {
 
         });
 
-        return games.map(game => ({
+        const uniqueGames = Array.from(
+            new Map(games.map(game => [game.id, game])).values()
+        );
+
+        return uniqueGames.map(game => ({
 
             id: game.id,
 
             localHistoryId: game.localHistoryId,
 
+            whitePlayer:
+                game.isLocalGame
+                    ? game.localWhitePlayerName
+                    : game.whitePlayer.username,
+
+            blackPlayer:
+                game.isLocalGame
+                    ? game.localBlackPlayerName
+                    : game.blackPlayer.username,
+
             opponent:
                 game.isLocalGame
-                    ? this.getLocalOpponentName(game, userId)
+                    ? this.getLocalOpponentName(game, currentUser.username)
                     : game.whitePlayer.id === userId
                     ? game.blackPlayer.username
                     : game.whitePlayer.username,
 
             color:
                 game.isLocalGame
-                    ? this.getLocalPlayerColor(game, userId)
+                    ? this.getLocalPlayerColor(game, currentUser.username)
                     : game.whitePlayer.id === userId
                     ? 'White'
                     : 'Black',
@@ -386,16 +418,16 @@ export class GameService {
 
     }
 
-    private getLocalOpponentName(game: Game, userId: string): string {
-        const userIsWhite = game.localWhitePlayerName === game.whitePlayer.username;
+    private getLocalOpponentName(game: Game, username: string): string {
+        const userIsWhite = game.localWhitePlayerName === username;
 
         return userIsWhite
             ? game.localBlackPlayerName ?? 'Player 2'
             : game.localWhitePlayerName ?? 'Player 1';
     }
 
-    private getLocalPlayerColor(game: Game, userId: string): 'White' | 'Black' {
-        return game.localWhitePlayerName === game.whitePlayer.username
+    private getLocalPlayerColor(game: Game, username: string): 'White' | 'Black' {
+        return game.localWhitePlayerName === username
             ? 'White'
             : 'Black';
     }

@@ -6,6 +6,7 @@ import { AuthResponse, User, UserResponse } from '../models/user.model';
 const API_URL = 'http://localhost:3000/api';
 const TOKEN_KEY = 'chess.jwt';
 const USER_KEY = 'chess.user';
+const HISTORY_KEY = 'chess.localHistory';
 const LOCAL_RATINGS_KEY = 'chess.localRatings';
 
 @Injectable({ providedIn: 'root' })
@@ -30,6 +31,7 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(HISTORY_KEY);
     this.tokenSignal.set(null);
     this.currentUserSignal.set(null);
   }

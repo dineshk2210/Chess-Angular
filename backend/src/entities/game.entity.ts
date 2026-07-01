@@ -21,8 +21,7 @@ export class Game {
   id!: string;
 
   @ManyToOne(() => User, user => user.whiteGames, {
-    eager: true,
-    nullable: true
+    eager: true
   })
   @JoinColumn({
     name: 'white_player_id',
@@ -30,8 +29,7 @@ export class Game {
   whitePlayer!: User;
 
   @ManyToOne(() => User, user => user.blackGames, {
-    eager: true,
-    nullable: true
+    eager: true
   })
   @JoinColumn({
     name: 'black_player_id',

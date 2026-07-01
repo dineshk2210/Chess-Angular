@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { FILES, PIECE_GLYPHS } from '../../core/constants/chess.constants';
+import { GameHistoryItem } from '../../core/models/api-game.model';
 import { AuthService } from '../../core/services/auth';
-import { LocalGameHistoryService } from '../../core/services/local-game-history.service';
+import { GameApiService } from '../../core/services/game-api.service';
 
 type PlayModeId = 'rapid' | 'blitz' | 'bullet';
 
@@ -28,16 +30,16 @@ interface TimeOption {
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.scss'],
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   private readonly auth = inject(AuthService);
-  private readonly history = inject(LocalGameHistoryService);
+  private readonly games = inject(GameApiService);
   private readonly router = inject(Router);
 
   readonly currentUser = this.auth.currentUser;
   readonly sidebarOpen = signal(false);
   readonly selectedMode = signal<PlayModeId>('rapid');
   readonly selectedTime = signal(10);
-  readonly localGames = signal(this.history.getHistory());
+  readonly localGames = signal<GameHistoryItem[]>([]);
   private readonly blackBackRank = [
     PIECE_GLYPHS.black.r,
     PIECE_GLYPHS.black.n,
@@ -116,6 +118,14 @@ export class DashboardComponent {
       piece: this.pieceAt(index),
     };
   });
+
+  ngOnInit(): void {
+    this.games.getHistory().pipe(
+      catchError(() => of({ success: false, history: [] as GameHistoryItem[] })),
+    ).subscribe((response) => {
+      this.localGames.set(response.history);
+    });
+  }
 
   selectMode(mode: PlayMode): void {
     this.selectedMode.set(mode.id);

@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { catchError, of, timeout } from 'rxjs';
 import { GameHistoryItem } from '../../core/models/api-game.model';
 import { GameApiService } from '../../core/services/game-api.service';
-import { LocalGameHistoryService } from '../../core/services/local-game-history.service';
 
 @Component({
   selector: 'app-game-history',
@@ -15,52 +13,51 @@ import { LocalGameHistoryService } from '../../core/services/local-game-history.
 })
 export class GameHistoryComponent implements OnInit {
   private readonly games = inject(GameApiService);
-  private readonly localHistory = inject(LocalGameHistoryService);
   readonly pageSize = 10;
-  history: GameHistoryItem[] = [];
-  currentPage = 1;
-  error = '';
-  loading = true;
+  readonly history = signal<GameHistoryItem[]>([]);
+  readonly currentPage = signal(1);
+  readonly error = signal('');
+  readonly loading = signal(true);
 
   ngOnInit(): void {
-    const localGames = this.localHistory.getHistory();
-    this.history = localGames;
-    this.loading = false;
-
-    this.games.getHistory().pipe(
-      timeout(2500),
-      catchError(() => of({ success: false, history: [] as GameHistoryItem[] })),
-    ).subscribe({
+    this.games.getHistory().subscribe({
       next: (response) => {
-        this.history = this.mergeHistory(response.history, localGames);
-        this.currentPage = 1;
+        this.history.set(response.history.map((game) => ({ ...game, source: 'backend' as const })));
+        this.currentPage.set(1);
+        this.error.set('');
+        this.loading.set(false);
+      },
+      error: () => {
+        this.history.set([]);
+        this.error.set('Unable to load game history.');
+        this.loading.set(false);
       },
     });
   }
 
   get totalPages(): number {
-    return Math.max(1, Math.ceil(this.history.length / this.pageSize));
+    return Math.max(1, Math.ceil(this.history().length / this.pageSize));
   }
 
   get visibleHistory(): GameHistoryItem[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.history.slice(start, start + this.pageSize);
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.history().slice(start, start + this.pageSize);
   }
 
   get pageStart(): number {
-    return this.history.length === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
+    return this.history().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
   }
 
   get pageEnd(): number {
-    return Math.min(this.currentPage * this.pageSize, this.history.length);
+    return Math.min(this.currentPage() * this.pageSize, this.history().length);
   }
 
   nextPage(): void {
-    this.currentPage = Math.min(this.currentPage + 1, this.totalPages);
+    this.currentPage.set(Math.min(this.currentPage() + 1, this.totalPages));
   }
 
   previousPage(): void {
-    this.currentPage = Math.max(this.currentPage - 1, 1);
+    this.currentPage.set(Math.max(this.currentPage() - 1, 1));
   }
 
   isLocalGame(game: GameHistoryItem): boolean {
@@ -80,15 +77,5 @@ export class GameHistoryComponent implements OnInit {
     }
 
     return game.ratingChange > 0 ? `+${game.ratingChange}` : String(game.ratingChange);
-  }
-
-  private mergeHistory(backendGames: GameHistoryItem[], localGames: GameHistoryItem[]): GameHistoryItem[] {
-    const localIds = new Set(localGames.map((game) => game.id));
-    const remoteOnlyGames = backendGames.filter((game) => !game.localHistoryId || !localIds.has(game.localHistoryId));
-
-    return [
-      ...localGames,
-      ...remoteOnlyGames.map((game) => ({ ...game, source: 'backend' as const })),
-    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 }
