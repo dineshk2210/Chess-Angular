@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PlayerColor } from '../../core/models/player.model';
 import { AuthService } from '../../core/services/auth';
 import { ChessGameService } from '../../core/services/chess-game.service';
 import { PlayerService } from '../../core/services/player.service';
+
+type TimeMode = 'rapid' | 'blitz' | 'bullet';
 
 @Component({
   selector: 'app-player-setup',
@@ -19,6 +21,7 @@ export class PlayerSetupComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly players = inject(PlayerService);
   private readonly chess = inject(ChessGameService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly currentUser = this.auth.currentUser;
   error = '';
@@ -27,9 +30,27 @@ export class PlayerSetupComponent implements OnInit {
     playerOne: ['', [Validators.required, Validators.minLength(3)]],
     playerTwo: ['', [Validators.required, Validators.minLength(3)]],
     playerOneColor: ['random' as PlayerColor, Validators.required],
-
+    timeMode: ['rapid' as TimeMode, Validators.required],
     gameTime: [10, Validators.required],
   });
+
+  readonly timeOptions: Record<TimeMode, { label: string; value: number }[]> = {
+    rapid: [
+      { label: '10 min', value: 10 },
+      { label: '15 min', value: 15 },
+      { label: '20 min', value: 20 },
+    ],
+    blitz: [
+      { label: '3 min', value: 3 },
+      { label: '4 min', value: 4 },
+      { label: '5 min', value: 5 },
+    ],
+    bullet: [
+      { label: '30 sec', value: 0.5 },
+      { label: '1 min', value: 1 },
+      { label: '2 min', value: 2 },
+    ],
+  };
 
   ngOnInit(): void {
     const user = this.currentUser();
@@ -38,6 +59,18 @@ export class PlayerSetupComponent implements OnInit {
       this.setupForm.controls.playerOne.setValue(user.username);
       this.setupForm.controls.playerOne.disable();
     }
+
+    const requestedMode = this.route.snapshot.queryParamMap.get('mode') as TimeMode | null;
+    const requestedTime = Number(this.route.snapshot.queryParamMap.get('time'));
+
+    if (requestedMode && requestedMode in this.timeOptions) {
+      this.selectTimeMode(requestedMode);
+    }
+
+    if (this.allTimes().includes(requestedTime)) {
+      this.setupForm.controls.timeMode.setValue(this.modeForTime(requestedTime));
+      this.setupForm.controls.gameTime.setValue(requestedTime);
+    }
   }
 
   get playerTwoColor(): PlayerColor {
@@ -45,7 +78,16 @@ export class PlayerSetupComponent implements OnInit {
   }
 
   get backRoute(): string {
-    return this.currentUser() ? '/profile' : '/';
+    return this.currentUser() ? '/dashboard' : '/';
+  }
+
+  get selectedTimeOptions(): { label: string; value: number }[] {
+    return this.timeOptions[this.setupForm.controls.timeMode.value];
+  }
+
+  selectTimeMode(mode: TimeMode): void {
+    this.setupForm.controls.timeMode.setValue(mode);
+    this.setupForm.controls.gameTime.setValue(this.timeOptions[mode][0].value);
   }
 
   startMatch(): void {
@@ -64,5 +106,15 @@ export class PlayerSetupComponent implements OnInit {
     this.chess.setGameTime(value.gameTime);
     this.chess.startGame();
     void this.router.navigateByUrl('/game');
+  }
+
+  private allTimes(): number[] {
+    return Object.values(this.timeOptions).flat().map((option) => option.value);
+  }
+
+  private modeForTime(time: number): TimeMode {
+    return (Object.entries(this.timeOptions).find(([, options]) =>
+      options.some((option) => option.value === time),
+    )?.[0] ?? 'rapid') as TimeMode;
   }
 }

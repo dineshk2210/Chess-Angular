@@ -1,192 +1,167 @@
-import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-
-// import {
-//   Trophy,
-//   History,
-//   Save,
-//   User,
-//   Play,
-//   ChevronRight,
-//   Clock3,
-//   Star,
-//   Swords,
-//   LucideAngularModule
-// } from 'lucide-angular';
-
+import { FILES, PIECE_GLYPHS } from '../../core/constants/chess.constants';
 import { AuthService } from '../../core/services/auth';
-import { GameApiService } from '../../core/services/game-api.service';
+import { LocalGameHistoryService } from '../../core/services/local-game-history.service';
 
-interface DashboardStat {
+type PlayModeId = 'rapid' | 'blitz' | 'bullet';
+
+interface PlayMode {
+  id: PlayModeId;
+  name: string;
   title: string;
-  value: number | string;
-  icon: any;
-  color: string;
+  description: string;
+  accent: string;
+  options: TimeOption[];
 }
 
-interface QuickAction {
-  title: string;
-  subtitle: string;
-  icon: any;
-  route: string;
-}
-
-interface RecentGame {
-  opponent: string;
-  color: 'White' | 'Black';
-  result: 'Win' | 'Loss' | 'Draw';
-  date: string;
+interface TimeOption {
+  label: string;
+  minutes: number;
 }
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule
-    // LucideAngularModule
-  ],
+  imports: [CommonModule, RouterModule],
   templateUrl: './dashboard.html',
-  styleUrls: ['./dashboard.scss']
+  styleUrls: ['./dashboard.scss'],
 })
 export class DashboardComponent {
-
-  private readonly authService = inject(AuthService);
-  private readonly gameApi = inject(GameApiService);
+  private readonly auth = inject(AuthService);
+  private readonly history = inject(LocalGameHistoryService);
   private readonly router = inject(Router);
 
-  // Lucide Icons
+  readonly currentUser = this.auth.currentUser;
+  readonly sidebarOpen = signal(false);
+  readonly selectedMode = signal<PlayModeId>('rapid');
+  readonly selectedTime = signal(10);
+  readonly localGames = signal(this.history.getHistory());
+  private readonly blackBackRank = [
+    PIECE_GLYPHS.black.r,
+    PIECE_GLYPHS.black.n,
+    PIECE_GLYPHS.black.b,
+    PIECE_GLYPHS.black.q,
+    PIECE_GLYPHS.black.k,
+    PIECE_GLYPHS.black.b,
+    PIECE_GLYPHS.black.n,
+    PIECE_GLYPHS.black.r,
+  ];
 
-//   readonly Trophy = Trophy;
-//   readonly History = History;
-//   readonly Save = Save;
-//   readonly User = User;
-//   readonly Play = Play;
-//   readonly ChevronRight = ChevronRight;
-//   readonly Clock3 = Clock3;
-//   readonly Star = Star;
-//   readonly Swords = Swords;
+  private readonly whiteBackRank = [
+    PIECE_GLYPHS.white.r,
+    PIECE_GLYPHS.white.n,
+    PIECE_GLYPHS.white.b,
+    PIECE_GLYPHS.white.q,
+    PIECE_GLYPHS.white.k,
+    PIECE_GLYPHS.white.b,
+    PIECE_GLYPHS.white.n,
+    PIECE_GLYPHS.white.r,
+  ];
 
-  // Logged in user
-
-  readonly currentUser = this.authService.currentUser;
-
-  readonly username = computed(() =>
-    this.currentUser()?.username ?? 'Player'
-  );
-
-  // Statistics
-  // Later these will come from backend
-
-  readonly stats = signal<DashboardStat[]>([
+  readonly modes: PlayMode[] = [
     {
-      title: 'Rating',
-      value: 1240,
-      icon: '👤',
-      color: '#FACC15'
+      id: 'rapid',
+      name: 'Rapid',
+      title: 'Deep plans, clean finishes',
+      description: 'Balanced clocks for calculation, development, and endgame practice.',
+      accent: 'rapid',
+      options: [
+        { label: '10 min', minutes: 10 },
+        { label: '15 min', minutes: 15 },
+        { label: '20 min', minutes: 20 },
+      ],
     },
     {
-      title: 'Games',
-      value: 53,
-      icon: '👤',
-      color: '#3B82F6'
+      id: 'blitz',
+      name: 'Blitz',
+      title: 'Fast decisions under pressure',
+      description: 'Sharper clocks for instinct, tactics, and time-management training.',
+      accent: 'blitz',
+      options: [
+        { label: '3 min', minutes: 3 },
+        { label: '4 min', minutes: 4 },
+        { label: '5 min', minutes: 5 },
+      ],
     },
     {
-      title: 'Wins',
-      value: 28,
-      icon: '👤',
-      color: '#10B981'
+      id: 'bullet',
+      name: 'Bullet',
+      title: 'Pure speed and pattern play',
+      description: 'Tiny clocks for fast pattern recognition and fearless attacking chess.',
+      accent: 'bullet',
+      options: [
+        { label: '30 sec', minutes: 0.5 },
+        { label: '1 min', minutes: 1 },
+        { label: '2 min', minutes: 2 },
+      ],
     },
-    {
-      title: 'Win Rate',
-      value: '53%',
-      icon: '👤',
-      color: '#8B5CF6'
-    }
-  ]);
+  ];
 
-  // Quick Action Cards
+  readonly activeMode = computed(() => this.modes.find((mode) => mode.id === this.selectedMode()) ?? this.modes[0]);
+  readonly wins = computed(() => this.localGames().filter((game) => game.winner === this.currentUser()?.username).length);
+  readonly draws = computed(() => this.localGames().filter((game) => game.winner === 'Draw').length);
+  readonly losses = computed(() => Math.max(0, this.localGames().length - this.wins() - this.draws()));
+  readonly winRate = computed(() => this.localGames().length ? Math.round((this.wins() / this.localGames().length) * 100) : 0);
+  readonly recentGames = computed(() => this.localGames().slice(0, 4));
+  readonly previewSquares = Array.from({ length: 64 }, (_, index) => {
+    const rank = String(8 - Math.floor(index / 8));
 
-  readonly actions = signal<QuickAction[]>([
-    {
-      title: 'New Game',
-      subtitle: 'Start a new chess match',
-      icon: 'Play',
-      route: '/setup'
-    },
-    {
-      title: 'Saved Games',
-      subtitle: 'Continue previous games',
-      icon: 'Save',
-      route: '/saved-games'
-    },
-    {
-      title: 'Game History',
-      subtitle: 'View all completed games',
-      icon: History,
-      route: '/history'
-    },
-    {
-      title: 'Profile',
-      subtitle: 'Manage your account',
-      icon: 'User',
-      route: '/profile'
-    }
-  ]);
-
-  // Dummy Recent Games
-
-  readonly recentGames = signal<RecentGame[]>([
-    {
-      opponent: 'Rahul',
-      color: 'White',
-      result: 'Win',
-      date: 'Today'
-    },
-    {
-      opponent: 'Aman',
-      color: 'Black',
-      result: 'Loss',
-      date: 'Yesterday'
-    },
-    {
-      opponent: 'Saksham',
-      color: 'White',
-      result: 'Draw',
-      date: '2 days ago'
-    }
-  ]);
-
-  // Continue Game Card
-
-  readonly hasSavedGame = signal(true);
-
-  readonly savedGame = signal({
-    opponent: 'Rahul',
-    move: 31,
-    whiteTime: '04:15',
-    blackTime: '03:42'
+    return {
+      index,
+      file: FILES[index % 8],
+      rank,
+      light: (index + Number(rank)) % 2 === 0,
+      piece: this.pieceAt(index),
+    };
   });
 
-  navigate(route: string): void {
-    this.router.navigate([route]);
+  selectMode(mode: PlayMode): void {
+    this.selectedMode.set(mode.id);
+    this.selectedTime.set(mode.options[0].minutes);
   }
 
-  continueGame(): void {
+  selectTime(option: TimeOption): void {
+    this.selectedTime.set(option.minutes);
+  }
 
-    // Later we'll load game from backend
+  startGame(): void {
+    void this.router.navigate(['/setup'], {
+      queryParams: {
+        time: this.selectedTime(),
+        mode: this.selectedMode(),
+      },
+    });
+  }
 
-    this.router.navigate(['/saved-games']);
-
+  navigate(route: string): void {
+    this.sidebarOpen.set(false);
+    void this.router.navigate([route]);
   }
 
   logout(): void {
-
-    this.authService.logout();
-
-    this.router.navigate(['/']);
-
+    this.auth.logout();
+    void this.router.navigate(['/']);
   }
 
+  private pieceAt(index: number): string {
+    if (index < 8) {
+      return this.blackBackRank[index];
+    }
+
+    if (index >= 8 && index < 16) {
+      return PIECE_GLYPHS.black.p;
+    }
+
+    if (index >= 48 && index < 56) {
+      return PIECE_GLYPHS.white.p;
+    }
+
+    if (index >= 56) {
+      return this.whiteBackRank[index - 56];
+    }
+
+    return '';
+  }
 }

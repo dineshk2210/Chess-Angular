@@ -1,320 +1,172 @@
-<div class="dashboard">
-
-  <!-- ================= Header ================= -->
-
-  <header class="dashboard-header">
-
-    <div class="header-left">
-      <h1>♟ Chess Arena</h1>
-      <p>Welcome back, {{ username() }} 👋</p>
-    </div>
-
-    <div class="header-right">
-
-      <button class="profile-btn" (click)="navigate('/profile')">
-        <!-- <lucide-icon [img]="User"></lucide-icon> -->
-        Profile
-      </button>
-
-      <button class="logout-btn" (click)="logout()">
-        Logout
-      </button>
-
-    </div>
-
-  </header>
-
-
-  <!-- ================= Hero ================= -->
-
-  <section class="hero">
-
-    <div class="hero-content">
-
-      <h2>
-        Ready for your next victory?
-      </h2>
-
-      <p>
-        Continue improving your rating and challenge yourself.
-      </p>
-
-      <button class="hero-btn"
-              (click)="navigate('/setup')">
-
-        Start New Match
-
-        <!-- <lucide-icon
-          [img]="ChevronRight">
-        </lucide-icon> -->
-
-      </button>
-
-    </div>
-
-  </section>
-
-
-  <!-- ================= Stats ================= -->
-
-  <section class="stats-grid">
-
-    <div
-      class="stat-card"
-      *ngFor="let stat of stats()">
-
-      <div
-        class="icon-wrapper"
-        [style.background]="stat.color">
-
-        <!-- <lucide-icon
-          [img]="stat.icon">
-        </lucide-icon> -->
-
+<main class="dashboard-shell" [class.menu-open]="sidebarOpen()">
+  <aside class="side-menu" aria-label="Player menu">
+    <div class="menu-head">
+      <span class="avatar">{{ currentUser()?.username?.slice(0, 1) ?? 'P' }}</span>
+      <div>
+        <strong>{{ currentUser()?.username ?? 'Player' }}</strong>
+        <small>{{ currentUser()?.rating ?? 1200 }} rating</small>
       </div>
+    </div>
+
+    <nav>
+      <button type="button" (click)="navigate('/profile')">Profile</button>
+      <button type="button" (click)="navigate('/history')">Game History</button>
+      <button type="button" (click)="navigate('/saved-games')">Saved Games</button>
+      <button type="button" (click)="navigate('/')">Home</button>
+    </nav>
+
+    <button type="button" class="logout" (click)="logout()">Logout</button>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <button class="scrim" type="button" aria-label="Close menu" (click)="sidebarOpen.set(false)"></button>
+  }
+
+  <section class="dashboard">
+    <header class="topbar">
+      <button type="button" class="menu-button" aria-label="Open menu" (click)="sidebarOpen.set(true)">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
 
       <div>
-
-        <span class="stat-title">
-
-          {{ stat.title }}
-
-        </span>
-
-        <h3>
-
-          {{ stat.value }}
-
-        </h3>
-
+        <h2 >Dashboard</h2>
+        <!-- <h1>Choose your next match</h1> -->
       </div>
 
-    </div>
+      <a routerLink="/profile" class="player-chip">
+        <span>{{ currentUser()?.username?.slice(0, 1) ?? 'P' }}</span>
+        {{ currentUser()?.username ?? 'Player' }}
+      </a>
+    </header>
 
-  </section>
+    <section class="dashboard-stage">
+      <div class="stage-left">
+        <!-- <section class="hero-copy">
+          <p class="eyebrow">Ready board</p>
+          <h2>{{ activeMode().title }}</h2>
+          <p>{{ activeMode().description }}</p>
+        </section> -->
 
+        <section class="mode-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Time controls</p>
+              <h2>Pick a mode</h2>
+            </div>
+            <span>{{ activeMode().name }} selected</span>
+          </div>
 
+          <div class="mode-grid">
+            @for (mode of modes; track mode.id) {
+              <button
+                type="button"
+                class="mode-card"
+                [class.active]="selectedMode() === mode.id"
+                [class.rapid]="mode.accent === 'rapid'"
+                [class.blitz]="mode.accent === 'blitz'"
+                [class.bullet]="mode.accent === 'bullet'"
+                (click)="selectMode(mode)"
+              >
+                <span>{{ mode.name }}</span>
+                <strong>{{ mode.title }}</strong>
+                <small>{{ mode.description }}</small>
+              </button>
+            }
+          </div>
 
-  <!-- ================= Continue Game ================= -->
+          <div class="time-grid">
+            @for (option of activeMode().options; track option.minutes) {
+              <button type="button" [class.active]="selectedTime() === option.minutes" (click)="selectTime(option)">
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        </section>
 
-  <section
-    class="continue-card"
-    *ngIf="hasSavedGame()">
-
-    <div>
-
-      <h2>
-
-        Continue Last Match
-
-      </h2>
-
-      <p>
-
-        Opponent :
-        {{ savedGame().opponent }}
-
-      </p>
-
-      <p>
-
-        Move :
-        {{ savedGame().move }}
-
-      </p>
-
-      <div class="timers">
-
-        <span>
-
-          White :
-          {{ savedGame().whiteTime }}
-
-        </span>
-
-        <span>
-
-          Black :
-          {{ savedGame().blackTime }}
-
-        </span>
-
+        <section class="insight-grid">
+          <article>
+            <span>Rating</span>
+            <strong>{{ currentUser()?.rating ?? 1200 }}</strong>
+          </article>
+          <article>
+            <span>Games</span>
+            <strong>{{ localGames().length }}</strong>
+          </article>
+          <article>
+            <span>Record</span>
+            <strong>{{ wins() }}W {{ losses() }}L {{ draws() }}D</strong>
+          </article>
+          <article>
+            <span>Win rate</span>
+            <strong>{{ winRate() }}%</strong>
+          </article>
+        </section>
       </div>
 
-    </div>
-
-    <button
-      class="resume-btn"
-      (click)="continueGame()">
-
-      Resume
-
-      <!-- <lucide-icon
-        [img]="Play">
-      </lucide-icon> -->
-
-    </button>
-
-  </section>
-
-
-
-  <!-- ================= Quick Actions ================= -->
-
-  <section class="actions-section">
-
-    <h2>
-
-      Quick Actions
-
-    </h2>
-
-    <div class="actions-grid">
-
-      <div
-        class="action-card"
-        *ngFor="let action of actions()"
-        (click)="navigate(action.route)">
-
-        <div class="action-icon">
-
-          <!-- <lucide-icon
-            [img]="action.icon">
-          </lucide-icon> -->
-
+      <aside class="stage-right" aria-label="Match preview">
+        <div class="board-wrap dashboard-board" aria-hidden="true">
+          <div class="board" role="presentation">
+            @for (square of previewSquares; track square.index) {
+              <span class="square" [class.light]="square.light" [class.dark]="!square.light">
+                @if (square.file === 'a') {
+                  <span class="rank">{{ square.rank }}</span>
+                }
+                @if (square.rank === '1') {
+                  <span class="file">{{ square.file }}</span>
+                }
+                @if (square.piece) {
+                  <span class="piece" [class.black-piece]="square.index < 16">{{ square.piece }}</span>
+                }
+              </span>
+            }
+          </div>
         </div>
 
-        <h3>
-
-          {{ action.title }}
-
-        </h3>
-
-        <p>
-
-          {{ action.subtitle }}
-
-        </p>
-
-        <button>
-
-          Open
-
-          <!-- <lucide-icon
-            [img]="ChevronRight">
-          </lucide-icon> -->
-
+        <button type="button" class="play-button" (click)="startGame()">
+          Play {{ activeMode().name }} -
+          {{ activeMode().options[0].label === '30 sec' && selectedTime() === 0.5 ? '30 sec' : selectedTime() + ' min' }}
         </button>
+      </aside>
+    </section>
 
-      </div>
+    <section class="lower-grid">
+      <article class="recent-panel">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Recent games</p>
+            <h3>Latest results</h3>
+          </div>
+          <a routerLink="/history">All</a>
+        </div>
 
-    </div>
+        @if (recentGames().length === 0) {
+          <p class="empty">No games yet. Start one and this panel will wake up.</p>
+        } @else {
+          <div class="recent-list">
+            @for (game of recentGames(); track game.id) {
+              <div>
+                <strong>{{ game.opponent }}</strong>
+                <span>{{ game.winner === 'Draw' ? 'Draw' : game.winner === currentUser()?.username ? 'Win' : 'Loss' }}</span>
+                <small>{{ game.initialTime }} min</small>
+              </div>
+            }
+          </div>
+        }
+      </article>
 
+      <article class="training-panel">
+        <p class="eyebrow">Suggested focus</p>
+        <h2>{{ selectedMode() === 'bullet' ? 'Pattern speed' : selectedMode() === 'blitz' ? 'Tactical accuracy' : 'Endgame conversion' }}</h2>
+        <p>
+          {{ selectedMode() === 'bullet'
+            ? 'Keep moves simple, avoid long calculations, and trust familiar mating patterns.'
+            : selectedMode() === 'blitz'
+              ? 'Use forcing moves first: checks, captures, threats, then improve your worst piece.'
+              : 'Spend your extra time on pawn structure, king safety, and clean rook endings.' }}
+        </p>
+      </article>
+    </section>
   </section>
-
-
-
-  <!-- ================= Recent Games ================= -->
-
-  <section class="history-section">
-
-    <div class="section-title">
-
-      <h2>
-
-        Recent Games
-
-      </h2>
-
-      <button
-        (click)="navigate('/history')">
-
-        View All
-
-      </button>
-
-    </div>
-
-    <table>
-
-      <thead>
-
-      <tr>
-
-        <th>
-
-          Opponent
-
-        </th>
-
-        <th>
-
-          Color
-
-        </th>
-
-        <th>
-
-          Result
-
-        </th>
-
-        <th>
-
-          Date
-
-        </th>
-
-      </tr>
-
-      </thead>
-
-      <tbody>
-
-      <tr
-        *ngFor="let game of recentGames()">
-
-        <td>
-
-          {{ game.opponent }}
-
-        </td>
-
-        <td>
-
-          {{ game.color }}
-
-        </td>
-
-        <td>
-
-          <span
-            class="result"
-            [ngClass]="{
-              win: game.result === 'Win',
-              loss: game.result === 'Loss',
-              draw: game.result === 'Draw'
-            }">
-
-            {{ game.result }}
-
-          </span>
-
-        </td>
-
-        <td>
-
-          {{ game.date }}
-
-        </td>
-
-      </tr>
-
-      </tbody>
-
-    </table>
-
-  </section>
-
-
-</div>
+</main>

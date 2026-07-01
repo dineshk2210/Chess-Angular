@@ -51,7 +51,7 @@ export class Login {
         }),
       )
       .subscribe({
-        next: () => void this.router.navigateByUrl('/profile'),
+        next: () => void this.router.navigateByUrl('/dashboard'),
         error: (error) => {
           this.error = error?.error?.message ?? 'Invalid email or password.';
           this.cdr.detectChanges();
