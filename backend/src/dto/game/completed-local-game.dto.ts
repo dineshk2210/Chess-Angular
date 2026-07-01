@@ -1,0 +1,25 @@
+export interface CompletedLocalMoveDto {
+  moveNumber: number;
+  from: string;
+  to: string;
+  san: string;
+  player: 'white' | 'black';
+  fenAfterMove?: string;
+}
+
+export interface CompletedLocalGameDto {
+  localHistoryId: string;
+  whitePlayerName: string;
+  blackPlayerName: string;
+  winnerName: string;
+  resultType: string;
+  totalMoves: number;
+  initialTime: number;
+  duration: number;
+  ratingChange?: number;
+  fen: string;
+  currentTurn: 'white' | 'black';
+  whiteRemainingTime: number;
+  blackRemainingTime: number;
+  moves: CompletedLocalMoveDto[];
+}

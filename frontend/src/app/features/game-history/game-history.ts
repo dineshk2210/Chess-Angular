@@ -83,9 +83,12 @@ export class GameHistoryComponent implements OnInit {
   }
 
   private mergeHistory(backendGames: GameHistoryItem[], localGames: GameHistoryItem[]): GameHistoryItem[] {
+    const localIds = new Set(localGames.map((game) => game.id));
+    const remoteOnlyGames = backendGames.filter((game) => !game.localHistoryId || !localIds.has(game.localHistoryId));
+
     return [
       ...localGames,
-      ...backendGames.map((game) => ({ ...game, source: 'backend' as const })),
+      ...remoteOnlyGames.map((game) => ({ ...game, source: 'backend' as const })),
     ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 }

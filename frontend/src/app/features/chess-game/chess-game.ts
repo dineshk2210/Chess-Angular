@@ -74,6 +74,11 @@ export class ChessGameComponent implements OnInit {
         blackPlayer: this.blackPlayer(),
         initialTime: this.chess.getGameTimeMinutes(),
         endedAt: state.endedAt,
+        fen: state.fen,
+        currentTurn: state.status.currentTurn,
+        whiteRemainingTime: this.whiteTime(),
+        blackRemainingTime: this.blackTime(),
+        moves: state.moveHistory,
       });
     });
   }

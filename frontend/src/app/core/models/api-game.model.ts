@@ -30,6 +30,7 @@ export interface ApiGame {
 
 export interface GameHistoryItem {
   id: string;
+  localHistoryId?: string;
   opponent?: string;
   whitePlayer?: string;
   blackPlayer?: string;
@@ -43,4 +44,27 @@ export interface GameHistoryItem {
   resultType?: string;
   ratingChange?: number;
   source?: 'backend' | 'local';
+}
+
+export interface CompletedLocalGamePayload {
+  localHistoryId: string;
+  whitePlayerName: string;
+  blackPlayerName: string;
+  winnerName: string;
+  resultType: string;
+  totalMoves: number;
+  initialTime: number;
+  duration: number;
+  ratingChange: number;
+  fen: string;
+  currentTurn: 'white' | 'black';
+  whiteRemainingTime: number;
+  blackRemainingTime: number;
+  moves: {
+    moveNumber: number;
+    from: string;
+    to: string;
+    san: string;
+    player: 'white' | 'black';
+  }[];
 }

@@ -11,6 +11,7 @@ import { AppError } from '../exceptions/AppError';
 
 import { PlayerColor } from '../enums/player-color.enum';
 import { GameStatus } from '../enums/game-status.enum';
+import { CompletedLocalGameDto } from '../dto/game/completed-local-game.dto';
 
 export class GameService {
   private readonly gameRepository: Repository<Game>;
@@ -264,28 +265,98 @@ export class GameService {
 
             id: game.id,
 
+            localHistoryId: game.localHistoryId,
+
             opponent:
-                game.whitePlayer.id === userId
+                game.isLocalGame
+                    ? this.getLocalOpponentName(game, userId)
+                    : game.whitePlayer.id === userId
                     ? game.blackPlayer.username
                     : game.whitePlayer.username,
 
             color:
-                game.whitePlayer.id === userId
+                game.isLocalGame
+                    ? this.getLocalPlayerColor(game, userId)
+                    : game.whitePlayer.id === userId
                     ? 'White'
                     : 'Black',
 
             status: game.status,
 
-            winner: game.winner?.username ?? 'Draw',
+            winner: game.localWinnerName ?? game.winner?.username ?? 'Draw',
 
-            totalMoves: game.moves.length,
+            totalMoves: game.moves?.length ?? 0,
 
             createdAt: game.createdAt,
 
             initialTime: game.initialTime,
 
+            duration: game.duration,
+
+            resultType: game.resultType,
+
+            ratingChange: game.ratingChange,
+
+            source: 'backend',
+
         }));
 
+    }
+
+    async recordCompletedLocalGame(userId: string, input: CompletedLocalGameDto) {
+
+        const currentUser = await this.userRepository.findOne({
+            where: {
+                id: userId,
+            },
+        });
+
+        if (!currentUser) {
+            throw new AppError(404, 'Current user not found');
+        }
+
+        const game = this.gameRepository.create({
+            whitePlayer: currentUser,
+            blackPlayer: currentUser,
+            winner: input.winnerName === currentUser.username ? currentUser : undefined,
+            currentTurn:
+                input.currentTurn === 'white'
+                    ? PlayerColor.WHITE
+                    : PlayerColor.BLACK,
+            status: GameStatus.COMPLETED,
+            fen: input.fen,
+            initialTime: input.initialTime,
+            whiteRemainingTime: input.whiteRemainingTime,
+            blackRemainingTime: input.blackRemainingTime,
+            isLocalGame: true,
+            localHistoryId: input.localHistoryId,
+            localWhitePlayerName: input.whitePlayerName,
+            localBlackPlayerName: input.blackPlayerName,
+            localWinnerName: input.winnerName,
+            resultType: input.resultType,
+            duration: input.duration,
+            ratingChange: input.ratingChange ?? 0,
+        });
+
+        await this.gameRepository.save(game);
+
+        const moves = input.moves.map(move =>
+            this.moveRepository.create({
+                game,
+                moveNumber: move.moveNumber,
+                from: move.from,
+                to: move.to,
+                san: move.san,
+                fenAfterMove: move.fenAfterMove ?? input.fen,
+                player: move.player,
+            })
+        );
+
+        if (moves.length > 0) {
+            await this.moveRepository.save(moves);
+        }
+
+        return this.getGame(game.id);
     }
 
     async saveGame(gameId: string) {
@@ -313,5 +384,19 @@ export class GameService {
 
         return game;
 
+    }
+
+    private getLocalOpponentName(game: Game, userId: string): string {
+        const userIsWhite = game.localWhitePlayerName === game.whitePlayer.username;
+
+        return userIsWhite
+            ? game.localBlackPlayerName ?? 'Player 2'
+            : game.localWhitePlayerName ?? 'Player 1';
+    }
+
+    private getLocalPlayerColor(game: Game, userId: string): 'White' | 'Black' {
+        return game.localWhitePlayerName === game.whitePlayer.username
+            ? 'White'
+            : 'Black';
     }
 }

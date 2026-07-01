@@ -84,11 +84,17 @@ small {
 .mode-selector,
 .color-selector,
 .time-selector {
+  color: var(--color-text);
   display: grid;
   border: 1px solid var(--color-border);
   border-radius: 12px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.04);
+}
+
+.mode-selector {
+  background: rgba(15, 23, 42, 0.82);
+  margin-bottom: 0.75rem;
 }
 
 .mode-selector,
@@ -107,6 +113,7 @@ small {
 .color-selector label,
 .time-selector label {
   align-items: center;
+  color: var(--color-text);
   cursor: pointer;
   display: flex;
   font-weight: 700;

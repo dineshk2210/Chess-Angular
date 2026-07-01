@@ -1,14 +1,19 @@
 import { Injectable, inject } from '@angular/core';
-import { GameHistoryItem } from '../models/api-game.model';
+import { EMPTY, catchError } from 'rxjs';
+import { CompletedLocalGamePayload, GameHistoryItem } from '../models/api-game.model';
+import { ChessMove } from '../models/chess-move.model';
 import { GameResult } from '../models/game-result.model';
+import { GameColor } from '../models/game-state.model';
 import { Player } from '../models/player.model';
 import { AuthService } from './auth';
+import { GameApiService } from './game-api.service';
 
 const HISTORY_KEY = 'chess.localHistory';
 
 @Injectable({ providedIn: 'root' })
 export class LocalGameHistoryService {
   private readonly auth = inject(AuthService);
+  private readonly gameApi = inject(GameApiService);
 
   saveCompletedGame(input: {
     result: GameResult;
@@ -16,6 +21,11 @@ export class LocalGameHistoryService {
     blackPlayer?: Player;
     initialTime: number;
     endedAt: number;
+    fen: string;
+    currentTurn: GameColor;
+    whiteRemainingTime: number;
+    blackRemainingTime: number;
+    moves: ChessMove[];
   }): GameHistoryItem {
     const user = this.auth.currentUser();
     const games = this.getHistory();
@@ -42,6 +52,7 @@ export class LocalGameHistoryService {
 
     this.auth.applyRatingDelta(ratingChange);
     this.saveHistory([item, ...games], user?.id);
+    this.saveCompletedGameToDatabase(input, item.id, ratingChange);
     return item;
   }
 
@@ -69,6 +80,56 @@ export class LocalGameHistoryService {
     }
 
     return winner === username ? 10 : -10;
+  }
+
+  private saveCompletedGameToDatabase(
+    input: {
+      result: GameResult;
+      whitePlayer?: Player;
+      blackPlayer?: Player;
+      initialTime: number;
+      fen: string;
+      currentTurn: GameColor;
+      whiteRemainingTime: number;
+      blackRemainingTime: number;
+      moves: ChessMove[];
+    },
+    localHistoryId: string,
+    ratingChange: number,
+  ): void {
+    if (!this.auth.isLoggedIn()) {
+      return;
+    }
+
+    const payload: CompletedLocalGamePayload = {
+      localHistoryId,
+      whitePlayerName: input.whitePlayer?.name ?? 'White',
+      blackPlayerName: input.blackPlayer?.name ?? 'Black',
+      winnerName: input.result.winner,
+      resultType: input.result.resultType,
+      totalMoves: input.result.moveCount,
+      initialTime: input.initialTime,
+      duration: input.result.duration,
+      ratingChange,
+      fen: input.fen,
+      currentTurn: input.currentTurn,
+      whiteRemainingTime: input.whiteRemainingTime,
+      blackRemainingTime: input.blackRemainingTime,
+      moves: input.moves.map((move) => ({
+        moveNumber: move.moveNumber,
+        from: move.from,
+        to: move.to,
+        san: move.notation,
+        player: move.color,
+      })),
+    };
+
+    this.gameApi.recordCompletedLocalGame(payload).pipe(
+      catchError((error) => {
+        console.error('Failed to save completed game to database', error);
+        return EMPTY;
+      }),
+    ).subscribe();
   }
 
   private saveHistory(history: GameHistoryItem[], userId = 'guest'): void {

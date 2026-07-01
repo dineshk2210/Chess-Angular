@@ -28,12 +28,12 @@ export class User {
   @Column()
   password!: string;
 
-  @Column({
-    type: 'enum',
-    enum: AuthProvider,
-    default: AuthProvider.LOCAL,
-  })
-  provider!: AuthProvider;
+  // @Column({
+  //   type: 'enum',
+  //   enum: AuthProvider,
+  //   default: AuthProvider.LOCAL,
+  // })
+  // provider!: AuthProvider;
 
   @Column({
     nullable: true,

@@ -22,6 +22,7 @@ export class Game {
 
   @ManyToOne(() => User, user => user.whiteGames, {
     eager: true,
+    nullable: true
   })
   @JoinColumn({
     name: 'white_player_id',
@@ -30,6 +31,7 @@ export class Game {
 
   @ManyToOne(() => User, user => user.blackGames, {
     eager: true,
+    nullable: true
   })
   @JoinColumn({
     name: 'black_player_id',
@@ -76,6 +78,46 @@ export class Game {
     default: 600,
   })
   blackRemainingTime!: number;
+
+  @Column({
+    default: false,
+  })
+  isLocalGame!: boolean;
+
+  @Column({
+    nullable: true,
+  })
+  localHistoryId?: string;
+
+  @Column({
+    nullable: true,
+  })
+  localWhitePlayerName?: string;
+
+  @Column({
+    nullable: true,
+  })
+  localBlackPlayerName?: string;
+
+  @Column({
+    nullable: true,
+  })
+  localWinnerName?: string;
+
+  @Column({
+    nullable: true,
+  })
+  resultType?: string;
+
+  @Column({
+    default: 0,
+  })
+  duration!: number;
+
+  @Column({
+    default: 0,
+  })
+  ratingChange!: number;
 
   @OneToMany(
     () => Move,

@@ -17,6 +17,12 @@ router.get(
     gameController.getHistory
 );
 
+router.post(
+    '/local-completed',
+    authMiddleware,
+    gameController.recordCompletedLocalGame
+);
+
 router.put(
     '/:id/move',
     authMiddleware,
