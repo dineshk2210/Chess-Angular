@@ -23,6 +23,12 @@ router.post(
     gameController.recordCompletedLocalGame
 );
 
+router.post(
+    '/local-started',
+    authMiddleware,
+    gameController.createLocalGame
+);
+
 router.put(
     '/:id/move',
     authMiddleware,

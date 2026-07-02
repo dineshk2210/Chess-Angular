@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiGame, ApiPlayerColor, CompletedLocalGamePayload, GameHistoryItem } from '../models/api-game.model';
+import { ApiGame, ApiPlayerColor, CompletedLocalGamePayload, GameHistoryItem, StartedLocalGamePayload } from '../models/api-game.model';
 
 const API_URL = 'http://localhost:3000/api';
 
@@ -27,6 +27,10 @@ export class GameApiService {
 
   recordCompletedLocalGame(payload: CompletedLocalGamePayload): Observable<{ success: boolean; game: ApiGame }> {
     return this.http.post<{ success: boolean; game: ApiGame }>(`${API_URL}/games/local-completed`, payload);
+  }
+
+  createStartedLocalGame(payload: StartedLocalGamePayload): Observable<{ success: boolean; game: ApiGame }> {
+    return this.http.post<{ success: boolean; game: ApiGame }>(`${API_URL}/games/local-started`, payload);
   }
 
   saveGame(id: string): Observable<{ success: boolean; game: ApiGame }> {

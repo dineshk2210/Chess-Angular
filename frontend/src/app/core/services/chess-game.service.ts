@@ -22,6 +22,7 @@ export class ChessGameService {
   readonly capturedPieces = computed(() => this.stateSignal().capturedPieces);
   readonly result = computed(() => this.stateSignal().result);
 
+  readonly activeBackendGameId = signal<string | null>(null);
   readonly whiteTime = signal(60);
   readonly blackTime = signal(60);
 
@@ -32,6 +33,7 @@ export class ChessGameService {
 
   startGame(): void {
     this.game = new Chess();
+    this.activeBackendGameId.set(null);
     this.whiteTime.set(this.gameTimeSeconds);
     this.blackTime.set(this.gameTimeSeconds);
 
@@ -139,6 +141,10 @@ export class ChessGameService {
 
   getCurrentTurn(): GameColor {
     return this.toGameColor(this.game.turn());
+  }
+
+  setActiveBackendGameId(gameId: string | null): void {
+    this.activeBackendGameId.set(gameId);
   }
 
   isCheck(): boolean {

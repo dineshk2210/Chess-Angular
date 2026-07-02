@@ -50,12 +50,6 @@ export class User {
   })
   isOnline!: boolean;
 
-  @OneToMany(() => Game, game => game.whitePlayer)
-  whiteGames!: Game[];
-
-  @OneToMany(() => Game, game => game.blackPlayer)
-  blackGames!: Game[];
-
   @OneToMany(() => Game, game => game.winner)
   wonGames!: Game[];
 

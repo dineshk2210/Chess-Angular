@@ -16,6 +16,7 @@ export class LocalGameHistoryService {
   private readonly gameApi = inject(GameApiService);
 
   saveCompletedGame(input: {
+    gameId?: string | null;
     result: GameResult;
     whitePlayer?: Player;
     blackPlayer?: Player;
@@ -84,6 +85,7 @@ export class LocalGameHistoryService {
 
   private saveCompletedGameToDatabase(
     input: {
+      gameId?: string | null;
       result: GameResult;
       whitePlayer?: Player;
       blackPlayer?: Player;
@@ -103,6 +105,7 @@ export class LocalGameHistoryService {
 
     const payload: CompletedLocalGamePayload = {
       localHistoryId,
+      gameId: input.gameId ?? undefined,
       whitePlayerName: input.whitePlayer?.name ?? 'White',
       blackPlayerName: input.blackPlayer?.name ?? 'Black',
       winnerName: input.result.winner,

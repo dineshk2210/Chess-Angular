@@ -69,6 +69,7 @@ export class ChessGameComponent implements OnInit {
 
       this.savedResultKey = resultKey;
       this.history.saveCompletedGame({
+        gameId: this.chess.activeBackendGameId(),
         result: state.result,
         whitePlayer: this.whitePlayer(),
         blackPlayer: this.blackPlayer(),

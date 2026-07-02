@@ -52,28 +52,28 @@ export class GameService {
 
     const chess = new Chess();
 
-    let whitePlayer: User;
-    let blackPlayer: User;
+    let whitePlayerName: string;
+    let blackPlayerName: string;
 
     if (playerColor === 'random') {
 
         if (Math.random() < 0.5) {
-        whitePlayer = currentUser;
-        blackPlayer = opponent;
+        whitePlayerName = currentUser.username;
+        blackPlayerName = opponent.username;
         } else {
-        whitePlayer = opponent;
-        blackPlayer = currentUser;
+        whitePlayerName = opponent.username;
+        blackPlayerName = currentUser.username;
         }
 
     } else if (playerColor === 'white') {
 
-        whitePlayer = currentUser;
-        blackPlayer = opponent;
+        whitePlayerName = currentUser.username;
+        blackPlayerName = opponent.username;
 
     } else {
 
-        whitePlayer = opponent;
-        blackPlayer = currentUser;
+        whitePlayerName = opponent.username;
+        blackPlayerName = currentUser.username;
 
     }
 
@@ -81,9 +81,9 @@ export class GameService {
 
         userId: currentUserId,
 
-        whitePlayer,
+        localWhitePlayerName: whitePlayerName,
 
-        blackPlayer,
+        localBlackPlayerName: blackPlayerName,
 
         currentTurn: PlayerColor.WHITE,
 
@@ -102,6 +102,52 @@ export class GameService {
     await this.gameRepository.save(game);
 
     return game;
+    }
+
+    async createLocalGame(
+        userId: string,
+        input: {
+            whitePlayerName: string;
+            blackPlayerName: string;
+            initialTime: number;
+            fen: string;
+            currentTurn: 'white' | 'black';
+            whiteRemainingTime: number;
+            blackRemainingTime: number;
+        }
+    ) {
+
+        const currentUser = await this.userRepository.findOne({
+            where: {
+                id: userId,
+            },
+        });
+
+        if (!currentUser) {
+            throw new AppError(404, 'Current user not found');
+        }
+
+        const game = this.gameRepository.create({
+            userId,
+            currentTurn:
+                input.currentTurn === 'white'
+                    ? PlayerColor.WHITE
+                    : PlayerColor.BLACK,
+            status: GameStatus.ACTIVE,
+            fen: input.fen,
+            initialTime: input.initialTime,
+            whiteRemainingTime: input.whiteRemainingTime,
+            blackRemainingTime: input.blackRemainingTime,
+            isLocalGame: true,
+            localWhitePlayerName: input.whitePlayerName,
+            localBlackPlayerName: input.blackPlayerName,
+            duration: 0,
+            ratingChange: 0,
+        });
+
+        await this.gameRepository.save(game);
+
+        return game;
     }
 
     async makeMove(
@@ -219,19 +265,40 @@ export class GameService {
             );
         }
 
-        const winner =
-            game.whitePlayer.id === userId
-                ? game.blackPlayer
-                : game.whitePlayer;
+        if (game.userId !== userId) {
+            throw new AppError(
+                403,
+                'You can only resign your own games'
+            );
+        }
 
-        game.winner = winner;
+        const currentUser = await this.userRepository.findOne({
+            where: {
+                id: userId,
+            },
+        });
+
+        if (!currentUser) {
+            throw new AppError(404, 'Current user not found');
+        }
+
+        const userIsWhite = game.localWhitePlayerName === currentUser.username;
+        const winnerName = userIsWhite
+            ? game.localBlackPlayerName ?? 'Black'
+            : game.localWhitePlayerName ?? 'White';
+
+        game.winner = winnerName === currentUser.username
+            ? currentUser
+            : undefined;
+
+        game.localWinnerName = winnerName;
 
         game.status = GameStatus.COMPLETED;
 
         await this.gameRepository.save(game);
 
         return {
-            winner: winner.username,
+            winner: winnerName,
             status: game.status,
         };
     }
@@ -252,14 +319,7 @@ export class GameService {
 
             where: [
                 {
-                    whitePlayer: {
-                        id: userId,
-                    },
-                },
-                {
-                    blackPlayer: {
-                        id: userId,
-                    },
+                    userId,
                 },
                 {
                     isLocalGame: true,
@@ -294,28 +354,16 @@ export class GameService {
             localHistoryId: game.localHistoryId,
 
             whitePlayer:
-                game.isLocalGame
-                    ? game.localWhitePlayerName
-                    : game.whitePlayer.username,
+                game.localWhitePlayerName,
 
             blackPlayer:
-                game.isLocalGame
-                    ? game.localBlackPlayerName
-                    : game.blackPlayer.username,
+                game.localBlackPlayerName,
 
             opponent:
-                game.isLocalGame
-                    ? this.getLocalOpponentName(game, currentUser.username)
-                    : game.whitePlayer.id === userId
-                    ? game.blackPlayer.username
-                    : game.whitePlayer.username,
+                this.getLocalOpponentName(game, currentUser.username),
 
             color:
-                game.isLocalGame
-                    ? this.getLocalPlayerColor(game, currentUser.username)
-                    : game.whitePlayer.id === userId
-                    ? 'White'
-                    : 'Black',
+                this.getLocalPlayerColor(game, currentUser.username),
 
             status: game.status,
 
@@ -351,29 +399,35 @@ export class GameService {
             throw new AppError(404, 'Current user not found');
         }
 
-        const game = this.gameRepository.create({
-            userId,
-            whitePlayer: currentUser,
-            blackPlayer: currentUser,
-            winner: input.winnerName === currentUser.username ? currentUser : undefined,
-            currentTurn:
-                input.currentTurn === 'white'
-                    ? PlayerColor.WHITE
-                    : PlayerColor.BLACK,
-            status: GameStatus.COMPLETED,
-            fen: input.fen,
-            initialTime: input.initialTime,
-            whiteRemainingTime: input.whiteRemainingTime,
-            blackRemainingTime: input.blackRemainingTime,
-            isLocalGame: true,
-            localHistoryId: input.localHistoryId,
-            localWhitePlayerName: input.whitePlayerName,
-            localBlackPlayerName: input.blackPlayerName,
-            localWinnerName: input.winnerName,
-            resultType: input.resultType,
-            duration: input.duration,
-            ratingChange: input.ratingChange ?? 0,
-        });
+        const existingGame = input.gameId
+            ? await this.gameRepository.findOne({
+                where: {
+                    id: input.gameId,
+                    userId,
+                },
+            })
+            : null;
+
+        const game = existingGame ?? this.gameRepository.create({ userId });
+
+        game.winner = input.winnerName === currentUser.username ? currentUser : undefined;
+        game.currentTurn =
+            input.currentTurn === 'white'
+                ? PlayerColor.WHITE
+                : PlayerColor.BLACK;
+        game.status = GameStatus.COMPLETED;
+        game.fen = input.fen;
+        game.initialTime = input.initialTime;
+        game.whiteRemainingTime = input.whiteRemainingTime;
+        game.blackRemainingTime = input.blackRemainingTime;
+        game.isLocalGame = true;
+        game.localHistoryId = input.localHistoryId;
+        game.localWhitePlayerName = input.whitePlayerName;
+        game.localBlackPlayerName = input.blackPlayerName;
+        game.localWinnerName = input.winnerName;
+        game.resultType = input.resultType;
+        game.duration = input.duration;
+        game.ratingChange = input.ratingChange ?? 0;
 
         await this.gameRepository.save(game);
 

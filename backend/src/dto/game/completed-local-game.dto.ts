@@ -8,6 +8,7 @@ export interface CompletedLocalMoveDto {
 }
 
 export interface CompletedLocalGameDto {
+  gameId?: string;
   localHistoryId: string;
   whitePlayerName: string;
   blackPlayerName: string;

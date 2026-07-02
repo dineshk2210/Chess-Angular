@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PlayerColor } from '../../core/models/player.model';
 import { AuthService } from '../../core/services/auth';
 import { ChessGameService } from '../../core/services/chess-game.service';
+import { GameApiService } from '../../core/services/game-api.service';
 import { PlayerService } from '../../core/services/player.service';
 
 type TimeMode = 'rapid' | 'blitz' | 'bullet';
@@ -19,6 +20,7 @@ type TimeMode = 'rapid' | 'blitz' | 'bullet';
 export class PlayerSetupComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
+  private readonly games = inject(GameApiService);
   private readonly players = inject(PlayerService);
   private readonly chess = inject(ChessGameService);
   private readonly route = inject(ActivatedRoute);
@@ -105,7 +107,29 @@ export class PlayerSetupComponent implements OnInit {
     this.players.setPlayers(value.playerOne, value.playerTwo, playerOneColor);
     this.chess.setGameTime(value.gameTime);
     this.chess.startGame();
-    void this.router.navigateByUrl('/game');
+
+    if (!this.auth.isLoggedIn()) {
+      void this.router.navigateByUrl('/game');
+      return;
+    }
+
+    this.games.createStartedLocalGame({
+      whitePlayerName: this.players.whitePlayer()?.name ?? 'White',
+      blackPlayerName: this.players.blackPlayer()?.name ?? 'Black',
+      initialTime: this.chess.getGameTimeMinutes(),
+      fen: this.chess.state().fen,
+      currentTurn: this.chess.status().currentTurn,
+      whiteRemainingTime: this.chess.whiteTime(),
+      blackRemainingTime: this.chess.blackTime(),
+    }).subscribe({
+      next: (response) => {
+        this.chess.setActiveBackendGameId(response.game.id);
+        void this.router.navigateByUrl('/game');
+      },
+      error: () => {
+        void this.router.navigateByUrl('/game');
+      },
+    });
   }
 
   private allTimes(): number[] {

@@ -40,6 +40,32 @@ export class GameController {
 
   }
 
+  async createLocalGame(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+
+    try {
+
+      const game = await gameService.createLocalGame(
+        req.user!.id,
+        req.body
+      );
+
+      res.status(201).json({
+        success: true,
+        game,
+      });
+
+    } catch (error) {
+
+      next(error);
+
+    }
+
+  }
+
   async recordCompletedLocalGame(
     req: Request,
     res: Response,
