@@ -14,6 +14,7 @@ export interface ApiMove {
 
 export interface ApiGame {
   id: string;
+  userId?: string;
   whitePlayer: User;
   blackPlayer: User;
   winner?: User;
@@ -30,6 +31,7 @@ export interface ApiGame {
 
 export interface GameHistoryItem {
   id: string;
+  userId?: string;
   localHistoryId?: string;
   opponent?: string;
   whitePlayer?: string;

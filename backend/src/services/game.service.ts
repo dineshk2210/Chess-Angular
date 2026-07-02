@@ -79,6 +79,8 @@ export class GameService {
 
     const game = this.gameRepository.create({
 
+        userId: currentUserId,
+
         whitePlayer,
 
         blackPlayer,
@@ -287,6 +289,8 @@ export class GameService {
 
             id: game.id,
 
+            userId: game.userId,
+
             localHistoryId: game.localHistoryId,
 
             whitePlayer:
@@ -348,6 +352,7 @@ export class GameService {
         }
 
         const game = this.gameRepository.create({
+            userId,
             whitePlayer: currentUser,
             blackPlayer: currentUser,
             winner: input.winnerName === currentUser.username ? currentUser : undefined,

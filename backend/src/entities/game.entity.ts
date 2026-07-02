@@ -20,6 +20,13 @@ export class Game {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
+  @Column({
+    name: 'user_id',
+    type: 'uuid',
+    nullable: true,
+  })
+  userId?: string;
+
   @ManyToOne(() => User, user => user.whiteGames, {
     eager: true
   })
