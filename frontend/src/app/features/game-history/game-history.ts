@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { switchMap } from 'rxjs';
 import { GameHistoryItem } from '../../core/models/api-game.model';
+import { AuthService } from '../../core/services/auth';
 import { GameApiService } from '../../core/services/game-api.service';
 
 @Component({
@@ -12,6 +14,7 @@ import { GameApiService } from '../../core/services/game-api.service';
   styleUrl: './game-history.scss',
 })
 export class GameHistoryComponent implements OnInit {
+  private readonly auth = inject(AuthService);
   private readonly games = inject(GameApiService);
   readonly pageSize = 10;
   readonly history = signal<GameHistoryItem[]>([]);
@@ -20,7 +23,9 @@ export class GameHistoryComponent implements OnInit {
   readonly loading = signal(true);
 
   ngOnInit(): void {
-    this.games.getHistory().subscribe({
+    this.auth.getCurrentUser().pipe(
+      switchMap(() => this.games.getHistory()),
+    ).subscribe({
       next: (response) => {
         this.history.set(response.history.map((game) => ({ ...game, source: 'backend' as const })));
         this.currentPage.set(1);

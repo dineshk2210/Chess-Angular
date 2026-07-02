@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, of } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { GameHistoryItem } from '../../core/models/api-game.model';
 import { User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth';
@@ -89,9 +89,17 @@ export class ProfileComponent implements OnInit {
   }
 
   private refreshGameStats(): void {
-    this.games.getHistory().pipe(
-      catchError(() => of({ success: false, history: [] as GameHistoryItem[] })),
+    this.auth.getCurrentUser().pipe(
+      switchMap(() => this.games.getHistory()),
+      catchError((error) => {
+        this.error.set(error?.error?.message ?? 'Unable to load game history.');
+        return of({ success: false, history: [] as GameHistoryItem[] });
+      }),
     ).subscribe((response) => {
+      if (response.success) {
+        this.error.set('');
+      }
+
       this.applyGameStats(response.history);
     });
   }

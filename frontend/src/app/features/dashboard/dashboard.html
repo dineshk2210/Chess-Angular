@@ -103,6 +103,10 @@
             <strong>{{ winRate() }}%</strong>
           </article>
         </section>
+
+        @if (historyError()) {
+          <p class="error">{{ historyError() }}</p>
+        }
       </div>
 
       <aside class="stage-right" aria-label="Match preview">

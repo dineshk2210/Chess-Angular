@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { catchError, of } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { FILES, PIECE_GLYPHS } from '../../core/constants/chess.constants';
 import { GameHistoryItem } from '../../core/models/api-game.model';
 import { AuthService } from '../../core/services/auth';
@@ -40,6 +40,7 @@ export class DashboardComponent implements OnInit {
   readonly selectedMode = signal<PlayModeId>('rapid');
   readonly selectedTime = signal(10);
   readonly localGames = signal<GameHistoryItem[]>([]);
+  readonly historyError = signal('');
   private readonly blackBackRank = [
     PIECE_GLYPHS.black.r,
     PIECE_GLYPHS.black.n,
@@ -120,9 +121,17 @@ export class DashboardComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.games.getHistory().pipe(
-      catchError(() => of({ success: false, history: [] as GameHistoryItem[] })),
+    this.auth.getCurrentUser().pipe(
+      switchMap(() => this.games.getHistory()),
+      catchError((error) => {
+        this.historyError.set(error?.error?.message ?? 'Unable to load game history.');
+        return of({ success: false, history: [] as GameHistoryItem[] });
+      }),
     ).subscribe((response) => {
+      if (response.success) {
+        this.historyError.set('');
+      }
+
       this.localGames.set(response.history);
     });
   }
