@@ -41,7 +41,7 @@ export class Game {
     enum: PlayerColor,
     default: PlayerColor.WHITE,
   })
-  currentTurn!: PlayerColor;
+  winnerColorPiece!: PlayerColor;
 
   @Column({
     type: 'enum',
@@ -73,25 +73,25 @@ export class Game {
   })
   isLocalGame!: boolean;
 
-  @Column({
-    nullable: true,
-  })
-  localHistoryId?: string;
+  // @Column({
+  //   nullable: true,
+  // })
+  // localHistoryId?: string;
 
   @Column({
     nullable: true,
   })
-  localWhitePlayerName?: string;
+  whitePlayerName?: string;
 
   @Column({
     nullable: true,
   })
-  localBlackPlayerName?: string;
+  blackPlayerName?: string;
 
   @Column({
     nullable: true,
   })
-  localWinnerName?: string;
+  winnerName?: string;
 
   @Column({
     nullable: true,

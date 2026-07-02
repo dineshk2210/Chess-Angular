@@ -118,7 +118,7 @@ export class PlayerSetupComponent implements OnInit {
       blackPlayerName: this.players.blackPlayer()?.name ?? 'Black',
       initialTime: this.chess.getGameTimeMinutes(),
       fen: this.chess.state().fen,
-      currentTurn: this.chess.status().currentTurn,
+      winnerColorPiece: this.chess.status().winnerColorPiece,
       whiteRemainingTime: this.chess.whiteTime(),
       blackRemainingTime: this.chess.blackTime(),
     }).subscribe({

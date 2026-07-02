@@ -48,7 +48,7 @@ export class ChessGameComponent implements OnInit {
   readonly whitePlayer = this.players.whitePlayer;
   readonly blackPlayer = this.players.blackPlayer;
   readonly elapsed = signal(0);
-  readonly activePlayer = computed(() => (this.status().currentTurn === 'white' ? this.whitePlayer() : this.blackPlayer()));
+  readonly activePlayer = computed(() => (this.status().winnerColorPiece === 'white' ? this.whitePlayer() : this.blackPlayer()));
 
   constructor() {
     interval(1000)
@@ -76,7 +76,7 @@ export class ChessGameComponent implements OnInit {
         initialTime: this.chess.getGameTimeMinutes(),
         endedAt: state.endedAt,
         fen: state.fen,
-        currentTurn: state.status.currentTurn,
+        winnerColorPiece: state.status.winnerColorPiece,
         whiteRemainingTime: this.whiteTime(),
         blackRemainingTime: this.blackTime(),
         moves: state.moveHistory,
@@ -112,7 +112,7 @@ export class ChessGameComponent implements OnInit {
   }
 
   resign(): void {
-    this.chess.resign(this.status().currentTurn);
+    this.chess.resign(this.status().winnerColorPiece);
   }
 
   private tickTimer(): void {

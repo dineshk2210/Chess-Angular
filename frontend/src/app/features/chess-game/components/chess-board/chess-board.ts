@@ -95,7 +95,7 @@ export class GameChessBoardComponent {
     return Boolean(
       this.status().inCheck &&
         square.piece?.type === 'k' &&
-        square.piece.color === this.status().currentTurn,
+        square.piece.color === this.status().winnerColorPiece,
     );
   }
 }

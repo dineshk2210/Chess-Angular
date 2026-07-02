@@ -24,7 +24,7 @@ export interface CapturedPieces {
 }
 
 export interface GameStatus {
-  currentTurn: GameColor;
+  winnerColorPiece: GameColor;
   inCheck: boolean;
   isCheckmate: boolean;
   isDraw: boolean;

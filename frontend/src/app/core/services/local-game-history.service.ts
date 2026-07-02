@@ -23,7 +23,7 @@ export class LocalGameHistoryService {
     initialTime: number;
     endedAt: number;
     fen: string;
-    currentTurn: GameColor;
+    winnerColorPiece: GameColor;
     whiteRemainingTime: number;
     blackRemainingTime: number;
     moves: ChessMove[];
@@ -91,7 +91,7 @@ export class LocalGameHistoryService {
       blackPlayer?: Player;
       initialTime: number;
       fen: string;
-      currentTurn: GameColor;
+      winnerColorPiece: GameColor;
       whiteRemainingTime: number;
       blackRemainingTime: number;
       moves: ChessMove[];
@@ -115,7 +115,7 @@ export class LocalGameHistoryService {
       duration: input.result.duration,
       ratingChange,
       fen: input.fen,
-      currentTurn: input.currentTurn,
+      winnerColorPiece: input.winnerColorPiece,
       whiteRemainingTime: input.whiteRemainingTime,
       blackRemainingTime: input.blackRemainingTime,
       moves: input.moves.map((move) => ({

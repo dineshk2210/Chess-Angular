@@ -2,7 +2,7 @@
   <h2>Status</h2>
   <p>{{ status().message }}</p>
   <div class="badges">
-    <span>{{ status().currentTurn | titlecase }} turn</span>
+    <span>{{ status().winnerColorPiece | titlecase }} turn</span>
     @if (status().inCheck) {
       <span class="danger">Check</span>
     }

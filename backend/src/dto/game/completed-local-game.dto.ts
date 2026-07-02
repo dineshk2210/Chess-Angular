@@ -19,7 +19,7 @@ export interface CompletedLocalGameDto {
   duration: number;
   ratingChange?: number;
   fen: string;
-  currentTurn: 'white' | 'black';
+  winnerColorPiece: 'white' | 'black';
   whiteRemainingTime: number;
   blackRemainingTime: number;
   moves: CompletedLocalMoveDto[];

@@ -16,7 +16,7 @@ const applyMove = (fen, from, to) => {
   return {
     move,
     fen: chess.fen(),
-    currentTurn: chess.turn() === 'w'
+    winnerColorPiece: chess.turn() === 'w'
       ? 'white'
       : 'black',
     isCheckmate: chess.isCheckmate(),

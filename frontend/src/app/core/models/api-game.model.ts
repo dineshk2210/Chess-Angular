@@ -15,11 +15,11 @@ export interface ApiMove {
 export interface ApiGame {
   id: string;
   userId?: string;
-  localWhitePlayerName?: string;
-  localBlackPlayerName?: string;
-  localWinnerName?: string;
+  whitePlayerName?: string;
+  blackPlayerName?: string;
+  winnerName?: string;
   winner?: User;
-  currentTurn: 'white' | 'black';
+  winnerColorPiece: 'white' | 'black';
   status: string;
   fen: string;
   initialTime: number;
@@ -61,7 +61,7 @@ export interface CompletedLocalGamePayload {
   duration: number;
   ratingChange: number;
   fen: string;
-  currentTurn: 'white' | 'black';
+  winnerColorPiece: 'white' | 'black';
   whiteRemainingTime: number;
   blackRemainingTime: number;
   moves: {
@@ -78,7 +78,7 @@ export interface StartedLocalGamePayload {
   blackPlayerName: string;
   initialTime: number;
   fen: string;
-  currentTurn: 'white' | 'black';
+  winnerColorPiece: 'white' | 'black';
   whiteRemainingTime: number;
   blackRemainingTime: number;
 }

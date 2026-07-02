@@ -139,7 +139,7 @@ export class ChessGameService {
     }));
   }
 
-  getCurrentTurn(): GameColor {
+  getwinnerColorPiece(): GameColor {
     return this.toGameColor(this.game.turn());
   }
 
@@ -263,7 +263,7 @@ export class ChessGameService {
   }
 
   private createStatus(result: GameResult | null): GameStatus {
-    const currentTurn = this.getCurrentTurn();
+    const winnerColorPiece = this.getwinnerColorPiece();
     const inCheck = this.game.isCheck();
     const isCheckmate = this.game.isCheckmate();
     const isStalemate = this.game.isStalemate();
@@ -273,7 +273,7 @@ export class ChessGameService {
     const isFiftyMoveRule = this.isFiftyMoveRule();
 
     return {
-      currentTurn,
+      winnerColorPiece,
       inCheck,
       isCheckmate,
       isDraw,
@@ -282,7 +282,7 @@ export class ChessGameService {
       isInsufficientMaterial,
       isFiftyMoveRule,
       message: this.getStatusMessage({
-        currentTurn,
+        winnerColorPiece,
         inCheck,
         isCheckmate,
         isDraw,
@@ -296,7 +296,7 @@ export class ChessGameService {
   }
 
   private getStatusMessage(input: {
-    currentTurn: GameColor;
+    winnerColorPiece: GameColor;
     inCheck: boolean;
     isCheckmate: boolean;
     isDraw: boolean;
@@ -337,10 +337,10 @@ export class ChessGameService {
     }
 
     if (input.inCheck) {
-      return `${this.playerService.getPlayerName(input.currentTurn)} is in check.`;
+      return `${this.playerService.getPlayerName(input.winnerColorPiece)} is in check.`;
     }
 
-    return `${this.playerService.getPlayerName(input.currentTurn)} to move.`;
+    return `${this.playerService.getPlayerName(input.winnerColorPiece)} to move.`;
   }
 
   private computeResult(startedAt: number): GameResult | null {

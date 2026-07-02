@@ -81,11 +81,11 @@ export class GameService {
 
         userId: currentUserId,
 
-        localWhitePlayerName: whitePlayerName,
+        whitePlayerName: whitePlayerName,
 
-        localBlackPlayerName: blackPlayerName,
+        blackPlayerName: blackPlayerName,
 
-        currentTurn: PlayerColor.WHITE,
+        winnerColorPiece: PlayerColor.WHITE,
 
         status: GameStatus.ACTIVE,
 
@@ -111,7 +111,7 @@ export class GameService {
             blackPlayerName: string;
             initialTime: number;
             fen: string;
-            currentTurn: 'white' | 'black';
+            winnerColorPiece: 'white' | 'black';
             whiteRemainingTime: number;
             blackRemainingTime: number;
         }
@@ -129,8 +129,8 @@ export class GameService {
 
         const game = this.gameRepository.create({
             userId,
-            currentTurn:
-                input.currentTurn === 'white'
+            winnerColorPiece:
+                input.winnerColorPiece === 'white'
                     ? PlayerColor.WHITE
                     : PlayerColor.BLACK,
             status: GameStatus.ACTIVE,
@@ -139,8 +139,8 @@ export class GameService {
             whiteRemainingTime: input.whiteRemainingTime,
             blackRemainingTime: input.blackRemainingTime,
             isLocalGame: true,
-            localWhitePlayerName: input.whitePlayerName,
-            localBlackPlayerName: input.blackPlayerName,
+            whitePlayerName: input.whitePlayerName,
+            blackPlayerName: input.blackPlayerName,
             duration: 0,
             ratingChange: 0,
         });
@@ -181,7 +181,7 @@ export class GameService {
 
         game.fen = chess.fen();
 
-        game.currentTurn =
+        game.winnerColorPiece =
             chess.turn() === 'w'
                 ? PlayerColor.WHITE
                 : PlayerColor.BLACK;
@@ -216,7 +216,7 @@ export class GameService {
 
             fen: game.fen,
 
-            currentTurn: game.currentTurn,
+            winnerColorPiece: game.winnerColorPiece,
 
         };
 
@@ -282,16 +282,16 @@ export class GameService {
             throw new AppError(404, 'Current user not found');
         }
 
-        const userIsWhite = game.localWhitePlayerName === currentUser.username;
+        const userIsWhite = game.whitePlayerName === currentUser.username;
         const winnerName = userIsWhite
-            ? game.localBlackPlayerName ?? 'Black'
-            : game.localWhitePlayerName ?? 'White';
+            ? game.blackPlayerName ?? 'Black'
+            : game.whitePlayerName ?? 'White';
 
         game.winner = winnerName === currentUser.username
             ? currentUser
             : undefined;
 
-        game.localWinnerName = winnerName;
+        game.winnerName = winnerName;
 
         game.status = GameStatus.COMPLETED;
 
@@ -323,11 +323,11 @@ export class GameService {
                 },
                 {
                     isLocalGame: true,
-                    localWhitePlayerName: currentUser.username,
+                    whitePlayerName: currentUser.username,
                 },
                 {
                     isLocalGame: true,
-                    localBlackPlayerName: currentUser.username,
+                    blackPlayerName: currentUser.username,
                 },
             ],
 
@@ -351,13 +351,13 @@ export class GameService {
 
             userId: game.userId,
 
-            localHistoryId: game.localHistoryId,
+            // localHistoryId: game.localHistoryId,
 
             whitePlayer:
-                game.localWhitePlayerName,
+                game.whitePlayerName,
 
             blackPlayer:
-                game.localBlackPlayerName,
+                game.blackPlayerName,
 
             opponent:
                 this.getLocalOpponentName(game, currentUser.username),
@@ -367,7 +367,7 @@ export class GameService {
 
             status: game.status,
 
-            winner: game.localWinnerName ?? game.winner?.username ?? 'Draw',
+            winner: game.winnerName ?? game.winner?.username ?? 'Draw',
 
             totalMoves: game.moves?.length ?? 0,
 
@@ -411,20 +411,20 @@ export class GameService {
         const game = existingGame ?? this.gameRepository.create({ userId });
 
         game.winner = input.winnerName === currentUser.username ? currentUser : undefined;
-        game.currentTurn =
-            input.currentTurn === 'white'
-                ? PlayerColor.WHITE
-                : PlayerColor.BLACK;
+        game.winnerColorPiece =
+            input.winnerColorPiece === 'white'
+                ? PlayerColor.BLACK
+                : PlayerColor.WHITE;
         game.status = GameStatus.COMPLETED;
         game.fen = input.fen;
         game.initialTime = input.initialTime;
         game.whiteRemainingTime = input.whiteRemainingTime;
         game.blackRemainingTime = input.blackRemainingTime;
         game.isLocalGame = true;
-        game.localHistoryId = input.localHistoryId;
-        game.localWhitePlayerName = input.whitePlayerName;
-        game.localBlackPlayerName = input.blackPlayerName;
-        game.localWinnerName = input.winnerName;
+        // game.localHistoryId = input.localHistoryId;
+        game.whitePlayerName = input.whitePlayerName;
+        game.blackPlayerName = input.blackPlayerName;
+        game.winnerName = input.winnerName;
         game.resultType = input.resultType;
         game.duration = input.duration;
         game.ratingChange = input.ratingChange ?? 0;
@@ -478,15 +478,15 @@ export class GameService {
     }
 
     private getLocalOpponentName(game: Game, username: string): string {
-        const userIsWhite = game.localWhitePlayerName === username;
+        const userIsWhite = game.whitePlayerName === username;
 
         return userIsWhite
-            ? game.localBlackPlayerName ?? 'Player 2'
-            : game.localWhitePlayerName ?? 'Player 1';
+            ? game.blackPlayerName ?? 'Player 2'
+            : game.whitePlayerName ?? 'Player 1';
     }
 
     private getLocalPlayerColor(game: Game, username: string): 'White' | 'Black' {
-        return game.localWhitePlayerName === username
+        return game.whitePlayerName === username
             ? 'White'
             : 'Black';
     }
