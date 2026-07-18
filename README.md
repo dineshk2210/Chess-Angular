@@ -4,6 +4,10 @@ A fully functional chess game built with **Angular** and **Firebase**, featuring
 
 🔗 **Live Demo:** [https://dineshchess-ab0ee.web.app](https://dineshchess-ab0ee.web.app)
 
+🔥 **Firebase Console:** [https://console.firebase.google.com/project/dineshchess-ab0ee/overview](https://console.firebase.google.com/project/dineshchess-ab0ee/overview)
+
+🗄️ **Firestore Database:** [https://console.firebase.google.com/project/dineshchess-ab0ee/firestore](https://console.firebase.google.com/project/dineshchess-ab0ee/firestore)
+
 ---
 
 ## 📋 Table of Contents
