@@ -73,7 +73,7 @@
     position: absolute;
     left: -24px;
     top: 0;
-    height: 1040px;
+    height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-around;
@@ -84,7 +84,7 @@
     position: absolute;
     bottom: -26px;
     left: 0;
-    width: 1040px;
+    width: 100%;
     display: flex;
     justify-content: space-around;
     pointer-events: none;
@@ -96,13 +96,13 @@
     font-weight: 500;
 }
 
-/* Board */
+/* Board - Desktop */
 .board {
-    width: 1040px;
-    height: 1040px;
+    width: 680px;
+    height: 680px;
     display: grid;
-    grid-template-columns: repeat(8, 130px);
-    grid-template-rows: repeat(8, 130px);
+    grid-template-columns: repeat(8, 85px);
+    grid-template-rows: repeat(8, 85px);
     border-radius: 8px;
     overflow: hidden;
     box-shadow:
@@ -112,8 +112,8 @@
 }
 
 .cell {
-    width: 130px;
-    height: 130px;
+    width: 85px;
+    height: 85px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -126,21 +126,12 @@
     filter: brightness(1.08);
 }
 
-.light {
-    background-color: #fff;
-}
-
-.dark {
-    background-color: #4caf50;
-}
+.light { background-color: #fff; }
+.dark { background-color: #4caf50; }
 
 .selected {
     background-color: #f6f669 !important;
     box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.2);
-}
-
-.valid-move {
-    cursor: pointer;
 }
 
 .valid-move::after {
@@ -150,15 +141,6 @@
     height: 28px;
     background-color: rgba(0, 0, 0, 0.2);
     border-radius: 50%;
-    transition: transform 0.15s ease;
-}
-
-.valid-move:hover::after {
-    transform: scale(1.3);
-}
-
-.valid-capture {
-    cursor: pointer;
 }
 
 .valid-capture::before {
@@ -249,30 +231,18 @@
     box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
 }
 
-.new-game-btn:active {
-    transform: translateY(0);
-}
-
 /* ─── PROMOTION DIALOG ────────────────────────────────────── */
 
 .promotion-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
     background-color: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    animation: fadeIn 0.2s ease;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
 }
 
 .promotion-dialog {
@@ -313,5 +283,91 @@
     background: rgba(255, 255, 255, 0.12);
     border-color: #4caf50;
     transform: scale(1.1);
-    box-shadow: 0 4px 16px rgba(76, 175, 80, 0.3);
+}
+
+/* ─── MOBILE RESPONSIVE ───────────────────────────────────── */
+
+@media (max-width: 1200px) {
+    .play-layout {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .sidebar {
+        width: 100%;
+        max-width: 500px;
+        padding-top: 20px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .sidebar-card {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .new-game-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .play-page {
+        padding: 10px;
+        padding-top: 80px;
+    }
+
+    .board-title {
+        font-size: 24px;
+    }
+
+    .status-bar {
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .board {
+        width: calc(100vw - 40px);
+        height: calc(100vw - 40px);
+        max-width: 500px;
+        max-height: 500px;
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+    }
+
+    .cell {
+        width: 100%;
+        height: 100%;
+    }
+
+    .valid-move::after {
+        width: 16px;
+        height: 16px;
+    }
+
+    .valid-capture::before {
+        border-width: 3px;
+    }
+
+    .rank-labels {
+        left: -16px;
+    }
+
+    .file-labels {
+        bottom: -20px;
+    }
+
+    .coord-label {
+        font-size: 10px;
+    }
+
+    .sidebar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .sidebar-card {
+        padding: 14px;
+    }
 }

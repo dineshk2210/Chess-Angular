@@ -4,7 +4,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 80px;
+    font-size: 54px;
     line-height: 1;
     cursor: pointer;
     user-select: none;
@@ -17,4 +17,10 @@
 
 .piece:hover {
     transform: scale(1.08);
+}
+
+@media (max-width: 768px) {
+    .piece {
+        font-size: 7vw;
+    }
 }

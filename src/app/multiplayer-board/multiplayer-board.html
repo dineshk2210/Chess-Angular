@@ -1,0 +1,98 @@
+<div class="mp-page">
+
+    <div class="mp-layout">
+
+        <!-- Board Area -->
+        <div class="board-area">
+            <h1 class="board-title">♛ Multiplayer</h1>
+
+            <div class="status-bar">
+                <span class="turn-indicator" *ngIf="!gameStatus && opponentJoined">
+                    {{ currentTurn === 'WHITE' ? '○' : '●' }} {{ currentTurn }}'s turn
+                    <span class="your-turn" *ngIf="isMyTurn()"> (Your turn)</span>
+                </span>
+                <span class="waiting-indicator" *ngIf="!opponentJoined">
+                    Waiting for opponent to join...
+                </span>
+                <span class="game-status" *ngIf="gameStatus">
+                    {{ gameStatus }}
+                </span>
+            </div>
+
+            <div class="board-wrapper">
+                <div class="rank-labels">
+                    <span class="coord-label" *ngFor="let r of ranks">{{ r }}</span>
+                </div>
+
+                <div class="board">
+                    <div
+                        *ngFor="let square of squares; let i = index"
+                        class="cell"
+                        [class.light]="isLightSquare(i)"
+                        [class.dark]="!isLightSquare(i)"
+                        [class.selected]="selectedSquare === i"
+                        [class.valid-move]="validMoves.includes(i) && !squares[i].piece"
+                        [class.valid-capture]="validMoves.includes(i) && squares[i].piece"
+                        [class.last-move]="lastMoveFrom === i || lastMoveTo === i"
+                        [class.in-check]="isKingInCheck(i)"
+                        (click)="onSquareClick(i)">
+
+                        @if (square.piece) {
+                            <app-chess-piece [piece]="square.piece"></app-chess-piece>
+                        }
+                    </div>
+                </div>
+
+                <div class="file-labels">
+                    <span class="coord-label" *ngFor="let f of files">{{ f }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-card">
+                <h3 class="card-heading">Game Info</h3>
+                <div class="info-row">
+                    <span class="info-label">Code:</span>
+                    <span class="info-value code">{{ gameCode }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">You play:</span>
+                    <span class="info-value">{{ playerColor || '...' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status:</span>
+                    <span class="info-value" [class.active-status]="opponentJoined">
+                        {{ opponentJoined ? 'In Progress' : 'Waiting...' }}
+                    </span>
+                </div>
+            </div>
+
+            <button class="btn-back" (click)="goToLobby()">← Back to Lobby</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Pawn Promotion Dialog -->
+<div class="promotion-overlay" *ngIf="showPromotionDialog">
+    <div class="promotion-dialog">
+        <h3>Promote Pawn</h3>
+        <div class="promotion-options">
+            <button class="promo-btn" (click)="promotePawn('QUEEN')">
+                {{ playerColor === 'WHITE' ? '♕' : '♛' }}
+            </button>
+            <button class="promo-btn" (click)="promotePawn('ROOK')">
+                {{ playerColor === 'WHITE' ? '♖' : '♜' }}
+            </button>
+            <button class="promo-btn" (click)="promotePawn('BISHOP')">
+                {{ playerColor === 'WHITE' ? '♗' : '♝' }}
+            </button>
+            <button class="promo-btn" (click)="promotePawn('KNIGHT')">
+                {{ playerColor === 'WHITE' ? '♘' : '♞' }}
+            </button>
+        </div>
+    </div>
+</div>

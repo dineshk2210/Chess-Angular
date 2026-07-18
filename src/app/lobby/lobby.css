@@ -1,0 +1,236 @@
+.lobby-page {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.lobby-container {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+}
+
+.lobby-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: #fff;
+    margin: 0;
+    letter-spacing: 2px;
+}
+
+.lobby-subtitle {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 15px;
+    margin: 0;
+}
+
+.error-msg {
+    width: 100%;
+    padding: 12px 18px;
+    background: rgba(244, 67, 54, 0.12);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+    border-radius: 10px;
+    color: #e57373;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Cards */
+.lobby-card {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+}
+
+.card-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    margin: 0 0 8px;
+}
+
+.card-desc {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.5);
+    margin: 0 0 20px;
+}
+
+/* Buttons */
+.btn {
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #4caf50, #45a049);
+    color: white;
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-1px);
+}
+
+/* Code Display */
+.code-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.code-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.code-value {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.code-value span {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 4px;
+    font-family: 'Inter', monospace;
+}
+
+.copy-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.copy-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.waiting-msg {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+    font-style: italic;
+    margin: 0;
+}
+
+/* Join Form */
+.join-form {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+.code-input {
+    padding: 14px 18px;
+    font-size: 18px;
+    font-weight: 600;
+    font-family: 'Inter', monospace;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    width: 200px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.code-input::placeholder {
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.code-input:focus {
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+}
+
+/* ─── MOBILE RESPONSIVE ───────────────────────────────────── */
+
+@media (max-width: 768px) {
+    .lobby-page {
+        padding: 10px;
+        padding-top: 70px;
+    }
+
+    .lobby-container {
+        gap: 16px;
+    }
+
+    .lobby-title {
+        font-size: 28px;
+    }
+
+    .lobby-card {
+        padding: 20px;
+    }
+
+    .join-form {
+        flex-direction: column;
+    }
+
+    .code-input {
+        width: 100%;
+    }
+
+    .btn {
+        width: 100%;
+    }
+
+    .code-value {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .code-value span {
+        font-size: 24px;
+    }
+}

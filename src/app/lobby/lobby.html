@@ -1,0 +1,54 @@
+<div class="lobby-page">
+    <div class="lobby-container">
+        <h1 class="lobby-title">♛ Multiplayer</h1>
+        <p class="lobby-subtitle">Play chess with a friend online</p>
+
+        <!-- Error Message -->
+        <div class="error-msg" *ngIf="errorMessage">
+            {{ errorMessage }}
+        </div>
+
+        <!-- Create Game Section -->
+        <div class="lobby-card">
+            <h2 class="card-title">Create a Game</h2>
+            <p class="card-desc">Start a new game and share the code with your opponent</p>
+
+            <button class="btn btn-primary" (click)="createGame()" *ngIf="!createdGameCode" [disabled]="isLoading">
+                {{ isLoading ? 'Creating...' : 'Create Game' }}
+            </button>
+
+            <div class="code-display" *ngIf="createdGameCode">
+                <div class="code-label">Share this code with your opponent:</div>
+                <div class="code-value">
+                    <span>{{ createdGameCode }}</span>
+                    <button class="copy-btn" (click)="copyCode()">📋 Copy</button>
+                </div>
+                <button class="btn btn-primary" (click)="enterCreatedGame()">
+                    Enter Game
+                </button>
+                <p class="waiting-msg">Waiting for opponent to join...</p>
+            </div>
+        </div>
+
+        <!-- Join Game Section -->
+        <div class="lobby-card">
+            <h2 class="card-title">Join a Game</h2>
+            <p class="card-desc">Enter the game code shared by your opponent</p>
+
+            <div class="join-form">
+                <input
+                    type="text"
+                    class="code-input"
+                    [(ngModel)]="joinCode"
+                    placeholder="Enter game code"
+                    maxlength="6"
+                    (keyup.enter)="joinGame()"
+                />
+                <button class="btn btn-secondary" (click)="joinGame()" [disabled]="isLoading">
+                    {{ isLoading ? 'Joining...' : 'Join Game' }}
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
