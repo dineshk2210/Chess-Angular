@@ -1,12 +1,20 @@
 .piece {
     width: 100%;
     height: 100%;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
-    font-size: 42px;
+    font-size: 80px;
+    line-height: 1;
     cursor: pointer;
     user-select: none;
+    filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.3));
+    transition: transform 0.1s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.piece:hover {
+    transform: scale(1.08);
 }

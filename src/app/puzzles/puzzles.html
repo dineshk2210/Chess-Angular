@@ -1,0 +1,92 @@
+<div class="puzzles-page">
+
+    <div class="puzzle-layout">
+
+        <!-- Board Area (left/center, dominant) -->
+        <div class="board-area">
+            <h1 class="board-title">♛ Puzzles</h1>
+
+            <div class="status-bar">
+                <span class="turn-indicator" *ngIf="!puzzleStatus">
+                    {{ playerColor === 'WHITE' ? '○' : '●' }} {{ playerColor }}'s turn
+                </span>
+                <span class="game-status" *ngIf="puzzleStatus"
+                    [class.success]="puzzleSolved"
+                    [class.error]="puzzleStatus.startsWith('✗')">
+                    {{ puzzleStatus }}
+                </span>
+            </div>
+
+            <div class="board-wrapper">
+                <!-- Rank labels (1-8) -->
+                <div class="rank-labels">
+                    <span class="coord-label" *ngFor="let r of ranks">{{ r }}</span>
+                </div>
+
+                <div class="board">
+                    <div
+                        *ngFor="let square of squares; let i = index"
+                        class="cell"
+                        [class.light]="isLightSquare(i)"
+                        [class.dark]="!isLightSquare(i)"
+                        [class.selected]="selectedSquare === i"
+                        [class.valid-move]="validMoves.includes(i) && !squares[i].piece"
+                        [class.valid-capture]="validMoves.includes(i) && squares[i].piece"
+                        (click)="onSquareClick(i)">
+
+                        @if (square.piece) {
+                            <app-chess-piece [piece]="square.piece"></app-chess-piece>
+                        }
+                    </div>
+                </div>
+
+                <!-- File labels (a-h) -->
+                <div class="file-labels">
+                    <span class="coord-label" *ngFor="let f of files">{{ f }}</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar (right) -->
+        <div class="sidebar">
+
+            <div class="sidebar-header">
+                <div class="puzzle-icon">♟</div>
+                <div class="puzzle-label">Daily Puzzle</div>
+                <div class="puzzle-counter">{{ currentPuzzle.id }} / {{ puzzles.length }}</div>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-difficulty">
+                    <span class="difficulty-badge" [class]="currentPuzzle.difficulty.toLowerCase()">
+                        {{ currentPuzzle.difficulty }}
+                    </span>
+                </div>
+                <h2 class="card-title">{{ currentPuzzle.title }}</h2>
+                <p class="card-desc">{{ currentPuzzle.description }}</p>
+            </div>
+
+            <div class="sidebar-hint" *ngIf="showHint && !puzzleSolved">
+                <span class="hint-icon">💡</span>
+                <span>{{ getHintText() }}</span>
+            </div>
+
+            <div class="sidebar-actions">
+                <button class="action-btn hint-btn" (click)="toggleHint()" *ngIf="!puzzleSolved">
+                    {{ showHint ? 'Hide Hint' : '💡 Hint' }}
+                </button>
+                <button class="action-btn reset-btn" (click)="resetPuzzle()">↺ Retry</button>
+            </div>
+
+            <div class="sidebar-nav">
+                <button class="nav-btn" (click)="prevPuzzle()">←</button>
+                <span class="nav-label">Puzzle {{ currentPuzzle.id }}</span>
+                <button class="nav-btn" (click)="nextPuzzle()">→</button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

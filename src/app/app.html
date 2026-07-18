@@ -1,2 +1,10 @@
-<app-chess-board></app-chess-board>
-<router-outlet />
+<nav class="nav-bar">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
+        ♔ Play
+    </a>
+    <a routerLink="/puzzles" routerLinkActive="active" class="nav-link">
+        ♟ Puzzles
+    </a>
+</nav>
+
+<router-outlet></router-outlet>

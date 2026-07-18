@@ -1,26 +1,102 @@
-<div class="container">
-    <h1>♟ Chess</h1>
+<div class="play-page">
 
-    <div class="board">
-        <div
-            *ngFor="let square of squares; let i = index"
-            class="cell"
-            [class.green]="square.isGreen"
-            [class.white]="!square.isGreen"
-            [class.valid]="validMoves.includes(i)"
-            [class.selected]="selectedSquare === i"
-            (click)="onSquareClick(i)">
+    <div class="play-layout">
 
-            @if (square.piece) {
-                <app-chess-piece
-                    [piece]="square.piece">
-                </app-chess-piece>
-            }
-        
+        <!-- Board Area (left) -->
+        <div class="board-area">
+            <h1 class="board-title">♛ Chess</h1>
+
+            <div class="status-bar">
+                <span class="turn-indicator" *ngIf="!gameStatus">
+                    {{ currentTurn === 'WHITE' ? '○' : '●' }} {{ currentTurn }}'s turn
+                </span>
+                <span class="game-status" *ngIf="gameStatus">
+                    {{ gameStatus }}
+                </span>
+            </div>
+
+            <div class="board-wrapper">
+                <!-- Rank labels (1-8) -->
+                <div class="rank-labels">
+                    <span class="coord-label" *ngFor="let r of ranks">{{ r }}</span>
+                </div>
+
+                <div class="board">
+                    <div
+                        *ngFor="let square of squares; let i = index"
+                        class="cell"
+                        [class.light]="isLightSquare(i)"
+                        [class.dark]="!isLightSquare(i)"
+                        [class.selected]="selectedSquare === i"
+                        [class.valid-move]="validMoves.includes(i) && !squares[i].piece"
+                        [class.valid-capture]="validMoves.includes(i) && squares[i].piece"
+                        [class.last-move]="lastMoveFrom === i || lastMoveTo === i"
+                        [class.in-check]="isKingInCheck(i)"
+                        (click)="onSquareClick(i)">
+
+                        @if (square.piece) {
+                            <app-chess-piece
+                                [piece]="square.piece">
+                            </app-chess-piece>
+                        }
+
+                    </div>
+                </div>
+
+                <!-- File labels (a-h) -->
+                <div class="file-labels">
+                    <span class="coord-label" *ngFor="let f of files">{{ f }}</span>
+                </div>
+            </div>
         </div>
+
+        <!-- Sidebar (right) -->
+        <div class="sidebar">
+
+            <div class="sidebar-card">
+                <h3 class="card-heading">Captured Pieces</h3>
+                <div class="captured-row" *ngIf="capturedBlack.length">
+                    <span class="captured-piece" *ngFor="let p of capturedBlack">{{ p }}</span>
+                </div>
+                <div class="captured-row" *ngIf="capturedWhite.length">
+                    <span class="captured-piece" *ngFor="let p of capturedWhite">{{ p }}</span>
+                </div>
+                <p class="empty-msg" *ngIf="!capturedWhite.length && !capturedBlack.length">No captures yet</p>
+            </div>
+
+            <div class="sidebar-card">
+                <h3 class="card-heading">Game Info</h3>
+                <p class="card-text">Turn: {{ currentTurn }}</p>
+                <p class="card-text" *ngIf="gameStatus">{{ gameStatus }}</p>
+            </div>
+
+            <button class="new-game-btn" (click)="startGame()">
+                New Game
+            </button>
+
+        </div>
+
     </div>
 
-    <button class="start-btn" (click)="startGame()">
-        Start Game
-    </button>
+</div>
+
+<!-- Pawn Promotion Dialog -->
+<div class="promotion-overlay" *ngIf="showPromotionDialog">
+    <div class="promotion-dialog">
+        <h3>Promote Pawn</h3>
+        <div class="promotion-options">
+            <button class="promo-btn" (click)="promotePawn('QUEEN')">
+                {{ currentTurn === 'BLACK' ? '♕' : '♛' }}
+            </button>
+            <button class="promo-btn" (click)="promotePawn('ROOK')">
+                {{ currentTurn === 'BLACK' ? '♖' : '♜' }}
+            </button>
+            <button class="promo-btn" (click)="promotePawn('BISHOP')">
+                {{ currentTurn === 'BLACK' ? '♗' : '♝' }}
+            </button>
+            <button class="promo-btn" (click)="promotePawn('KNIGHT')">
+                {{ currentTurn === 'BLACK' ? '♘' : '♞' }}
+            </button>
+        </div>
+    </div>
 </div>
