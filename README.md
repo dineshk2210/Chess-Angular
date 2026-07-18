@@ -8,6 +8,8 @@ A fully functional chess game built with **Angular** and **Firebase**, featuring
 
 🗄️ **Firestore Database:** [https://console.firebase.google.com/project/dineshchess-ab0ee/firestore](https://console.firebase.google.com/project/dineshchess-ab0ee/firestore)
 
+> ⚠️ **Important:** The app is fully cloud-hosted — closing your terminal or shutting down your computer does NOT affect it. Firebase Hosting and Firestore run 24/7 on Google's servers. However, Firestore **test mode expires after 30 days**. To extend it, go to Firebase Console → Firestore → Rules and update the expiry date.
+
 ---
 
 ## 📋 Table of Contents
