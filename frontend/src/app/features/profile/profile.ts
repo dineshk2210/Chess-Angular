@@ -7,11 +7,12 @@ import { User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth';
 import { GameApiService } from '../../core/services/game-api.service';
 import { UserApiService } from '../../core/services/user-api.service';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PageHeaderComponent],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
@@ -63,6 +64,10 @@ export class ProfileComponent implements OnInit {
           return 'D';
         }
 
+        if (game.winner === 'NONE') {
+          return 'A';
+        }
+
         return game.winner === this.profile()?.username ? 'W' : 'L';
       })
       .join(' ');
@@ -77,12 +82,20 @@ export class ProfileComponent implements OnInit {
       return 'draw';
     }
 
+    if (game.winner === 'NONE') {
+      return 'draw';
+    }
+
     return game.winner === this.profile()?.username ? 'win' : 'loss';
   }
 
   resultLabel(game: GameHistoryItem): string {
     if (game.winner === 'Draw') {
       return 'Draw';
+    }
+
+    if (game.winner === 'NONE') {
+      return 'Aborted';
     }
 
     return game.winner === this.profile()?.username ? 'Win' : 'Loss';
@@ -111,6 +124,6 @@ export class ProfileComponent implements OnInit {
     this.localGameCount.set(games.length);
     this.draws.set(games.filter((game) => game.winner === 'Draw').length);
     this.wins.set(username ? games.filter((game) => game.winner === username).length : 0);
-    this.losses.set(Math.max(0, this.localGameCount() - this.wins() - this.draws()));
+    this.losses.set(Math.max(0, this.localGameCount() - this.wins() - this.draws() - games.filter((game) => game.winner === 'NONE').length));
   }
 }

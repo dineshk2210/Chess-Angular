@@ -1,15 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { GameHistoryItem } from '../../core/models/api-game.model';
 import { AuthService } from '../../core/services/auth';
 import { GameApiService } from '../../core/services/game-api.service';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header';
 
 @Component({
   selector: 'app-game-history',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, PageHeaderComponent],
   templateUrl: './game-history.html',
   styleUrl: './game-history.scss',
 })

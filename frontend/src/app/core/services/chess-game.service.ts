@@ -25,11 +25,18 @@ export class ChessGameService {
   readonly activeBackendGameId = signal<string | null>(null);
   readonly whiteTime = signal(60);
   readonly blackTime = signal(60);
+  readonly autoAbortRemaining = signal<number | null>(null);
+  readonly autoAbortVisible = computed(() => {
+    const remaining = this.autoAbortRemaining();
+
+    return remaining !== null && remaining <= this.getAutoAbortSeconds() - 5;
+  });
 
   private gameTimeSeconds = 600;
 
   private activeClock: GameColor = 'white';
   private timerId?: number;
+  private autoAbortTimerId?: number;
 
   startGame(): void {
     this.game = new Chess();
@@ -41,6 +48,7 @@ export class ChessGameService {
     this.stateSignal.set(this.createState(Date.now()));
 
     this.startClock();
+    this.startAutoAbortCountdown();
   }
 
   resetGame(): void {
@@ -103,7 +111,7 @@ export class ChessGameService {
   }
 
   makeMove(from: Square, to: Square, promotion: PieceSymbol = 'q'): boolean {
-    if (this.game.isGameOver()) {
+    if (this.game.isGameOver() || this.stateSignal().result) {
       return false;
     }
 
@@ -121,11 +129,13 @@ export class ChessGameService {
     }
     this.activeClock = this.activeClock === 'white' ? 'black' : 'white';
     this.syncState({ from: move.from, to: move.to });
+    this.updateAutoAbortCountdown();
     return true;
   }
 
   resign(color: GameColor): void {
     this.stopClock();
+    this.stopAutoAbortCountdown();
     const winnerColor = color === 'white' ? 'black' : 'white';
     const result = this.createResult('manual', winnerColor);
     this.stateSignal.update((state) => ({
@@ -176,7 +186,8 @@ export class ChessGameService {
     const result = this.computeResult(startedAt);
 
     if (result) {
-      this.stopClock(); 
+      this.stopClock();
+      this.stopAutoAbortCountdown();
     }
 
     this.stateSignal.set(this.createState(startedAt, lastMove, result));
@@ -307,6 +318,10 @@ export class ChessGameService {
     result: GameResult | null;
   }): string {
     if (input.result) {
+      if (input.result.resultType === 'aborted') {
+        return 'Game aborted because the first move timer expired.';
+      }
+
       return input.result.winner === 'Draw'
         ? `Draw by ${this.formatResultType(input.result.resultType)}.`
         : `${input.result.winner} wins by ${this.formatResultType(input.result.resultType)}.`;
@@ -376,7 +391,7 @@ export class ChessGameService {
     const now = Date.now();
 
     return {
-      winner: winnerColor ? this.playerService.getPlayerName(winnerColor) : 'Draw',
+      winner: winnerColor ? this.playerService.getPlayerName(winnerColor) : resultType === 'aborted' ? 'NONE' : 'Draw',
       resultType,
       moveCount: this.game.history().length,
       duration: Math.max(0, now - startedAt),
@@ -428,7 +443,83 @@ export class ChessGameService {
   private stopClock(): void {
     if (this.timerId) {
       clearInterval(this.timerId);
+      this.timerId = undefined;
     }
+  }
+
+  private startAutoAbortCountdown(): void {
+    this.stopAutoAbortCountdown();
+    this.autoAbortRemaining.set(this.getAutoAbortSeconds());
+
+    this.autoAbortTimerId = window.setInterval(() => {
+      const remaining = this.autoAbortRemaining();
+
+      if (remaining === null) {
+        this.stopAutoAbortCountdown();
+        return;
+      }
+
+      if (remaining <= 1) {
+        this.abortGame();
+        return;
+      }
+
+      this.autoAbortRemaining.set(remaining - 1);
+    }, 1000);
+  }
+
+  private updateAutoAbortCountdown(): void {
+    if (this.currentPlayerHasMoved() || this.stateSignal().result) {
+      this.stopAutoAbortCountdown();
+      return;
+    }
+
+    this.startAutoAbortCountdown();
+  }
+
+  private abortGame(): void {
+    this.stopClock();
+    this.stopAutoAbortCountdown();
+
+    const result = this.createResult('aborted', null);
+
+    this.stateSignal.update((state) => ({
+      ...state,
+      result,
+      endedAt: Date.now(),
+      selectedSquare: null,
+      validMoves: [],
+      status: this.createStatus(result),
+    }));
+  }
+
+  private stopAutoAbortCountdown(): void {
+    if (this.autoAbortTimerId) {
+      clearInterval(this.autoAbortTimerId);
+      this.autoAbortTimerId = undefined;
+    }
+
+    this.autoAbortRemaining.set(null);
+  }
+
+  private currentPlayerHasMoved(): boolean {
+    const activeColor = this.game.turn();
+
+    return this.game.history({ verbose: true }).some((move) => move.color === activeColor);
+  }
+
+  private getAutoAbortSeconds(): number {
+    const gameTimeMinutes = this.gameTimeSeconds / 60;
+
+    if (gameTimeMinutes <= 1) {
+      return 10;
+    }
+
+    if (gameTimeMinutes <= 3) {
+      return 15;
+    }
+
+    return Math.round(this.gameTimeSeconds * 0.1);
   }
 
 }

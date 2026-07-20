@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ChessGameService } from '../../core/services/chess-game.service';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header';
 import { DurationPipe } from '../../shared/pipes/duration.pipe';
 
 @Component({
   selector: 'app-game-result',
   standalone: true,
-  imports: [DurationPipe, RouterLink],
+  imports: [DurationPipe, RouterLink, PageHeaderComponent],
   templateUrl: './game-result.html',
   styleUrl: './game-result.scss',
 })

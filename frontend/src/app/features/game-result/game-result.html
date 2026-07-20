@@ -1,8 +1,10 @@
 <main class="result-page">
+  <app-page-header title="Game Result" />
+
   <section class="summary">
     <p class="eyebrow">Match Summary</p>
     @if (result(); as matchResult) {
-      <h1>{{ matchResult.winner === 'Draw' ? 'Draw' : matchResult.winner + ' wins' }}</h1>
+      <h1>{{ matchResult.winner === 'NONE' ? 'Game aborted' : matchResult.winner === 'Draw' ? 'Draw' : matchResult.winner + ' wins' }}</h1>
       <dl>
         <div>
           <dt>Result</dt>

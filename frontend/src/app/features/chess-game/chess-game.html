@@ -1,5 +1,7 @@
 <main class="game-page">
-  <header class="game-header">
+  <app-page-header title="Game" />
+
+  <!-- <header class="game-header">
     <div>
       <p class="eyebrow">Live match</p>
       <h1>{{ whitePlayer()?.name ?? 'White' }} vs {{ blackPlayer()?.name ?? 'Black' }}</h1>
@@ -8,12 +10,17 @@
       <span>Duration</span>
       <strong>{{ elapsed() | duration }}</strong>
     </div>
-  </header>
+  </header> -->
 
   <section class="game-layout">
     <aside class="left-rail">
       <app-player-card [player]="whitePlayer()" [active]="status().winnerColorPiece === 'white'" [inCheck]="status().inCheck && status().winnerColorPiece === 'white'"/>
-      <app-chess-clock [time]="whiteTime()"/>
+      <div class="player-clock">
+        <app-chess-clock [time]="whiteTime()"/>
+        @if (autoAbortVisible() && status().winnerColorPiece === 'white') {
+          <span class="player-auto-abort" aria-live="polite">(Auto-Abort in {{ (autoAbortRemaining() ?? 0) * 1000 | duration }})</span>
+        }
+      </div>
       <app-game-status [status]="status()" />
       <app-captured-pieces [captured]="state().capturedPieces" />
     </aside>
@@ -27,7 +34,12 @@
 
     <aside class="right-rail">
       <app-player-card [player]="blackPlayer()" [active]="status().winnerColorPiece === 'black'" [inCheck]="status().inCheck && status().winnerColorPiece === 'black'"/>
-      <app-chess-clock [time]="blackTime()"/>
+      <div class="player-clock">
+        <app-chess-clock [time]="blackTime()"/>
+        @if (autoAbortVisible() && status().winnerColorPiece === 'black') {
+          <span class="player-auto-abort" aria-live="polite">(Auto-Abort in {{ (autoAbortRemaining() ?? 0) * 1000 | duration }})</span>
+        }
+      </div>
       <app-move-history [moves]="state().moveHistory" />
       <app-game-controls (reset)="playAgain()" (newMatch)="newMatch()" (resign)="resign()" />
       <label class="auto-flip-toggle">

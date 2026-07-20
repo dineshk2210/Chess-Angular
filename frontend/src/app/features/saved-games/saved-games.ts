@@ -5,11 +5,12 @@ import { catchError, of, timeout } from 'rxjs';
 import { GameHistoryItem } from '../../core/models/api-game.model';
 import { GameApiService } from '../../core/services/game-api.service';
 import { LocalGameHistoryService } from '../../core/services/local-game-history.service';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header';
 
 @Component({
   selector: 'app-saved-games',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PageHeaderComponent],
   templateUrl: './saved-games.html',
   styleUrl: './saved-games.scss',
 })

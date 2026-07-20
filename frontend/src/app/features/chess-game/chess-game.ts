@@ -13,6 +13,7 @@ import { ResultModalComponent } from './components/result-modal/result-modal';
 import { ChessGameService } from '../../core/services/chess-game.service';
 import { LocalGameHistoryService } from '../../core/services/local-game-history.service';
 import { PlayerService } from '../../core/services/player.service';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header';
 import { DurationPipe } from '../../shared/pipes/duration.pipe';
 
 @Component({
@@ -26,6 +27,7 @@ import { DurationPipe } from '../../shared/pipes/duration.pipe';
     GameStatusComponent,
     MoveHistoryComponent,
     PlayerCardComponent,
+    PageHeaderComponent,
     ChessClock,
     ResultModalComponent,
   ],
@@ -41,6 +43,8 @@ export class ChessGameComponent implements OnInit {
   private savedResultKey = '';
   readonly whiteTime = this.chess.whiteTime;
   readonly blackTime = this.chess.blackTime;
+  readonly autoAbortRemaining = this.chess.autoAbortRemaining;
+  readonly autoAbortVisible = this.chess.autoAbortVisible;
   readonly autoFlipBoard = this.chess.autoFlipBoard;
 
   readonly state = this.chess.state;

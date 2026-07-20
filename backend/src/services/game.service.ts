@@ -411,10 +411,7 @@ export class GameService {
         const game = existingGame ?? this.gameRepository.create({ userId });
 
         game.winner = input.winnerName === currentUser.username ? currentUser : undefined;
-        game.winnerColorPiece =
-            input.winnerColorPiece === 'white'
-                ? PlayerColor.BLACK
-                : PlayerColor.WHITE;
+        game.winnerColorPiece = this.toWinnerColorPiece(input.winnerColorPiece);
         game.status = GameStatus.COMPLETED;
         game.fen = input.fen;
         game.initialTime = input.initialTime;
@@ -489,5 +486,15 @@ export class GameService {
         return game.whitePlayerName === username
             ? 'White'
             : 'Black';
+    }
+
+    private toWinnerColorPiece(winnerColorPiece: CompletedLocalGameDto['winnerColorPiece']): PlayerColor {
+        if (winnerColorPiece === 'NONE') {
+            return PlayerColor.NONE;
+        }
+
+        return winnerColorPiece === 'white'
+            ? PlayerColor.BLACK
+            : PlayerColor.WHITE;
     }
 }

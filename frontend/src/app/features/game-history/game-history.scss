@@ -1,14 +1,19 @@
 .list-page {
+  background: linear-gradient(135deg, #111827 0%, #172033 42%, #1f2937 100%);
   min-height: 100svh;
-  padding: clamp(1rem, 4vw, 2rem);
+  padding: clamp(1rem, 3vw, 2rem);
 }
 
 .list-header {
   align-items: center;
+  background: rgba(30, 41, 59, .72);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
   display: flex;
   justify-content: space-between;
-  margin: 0 auto 1.5rem;
-  max-width: 1180px;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  width: 100%;
 }
 
 .eyebrow,
@@ -25,22 +30,21 @@
   text-transform: uppercase;
 }
 
+.secondary {
+  background: rgba(255, 255, 255, .1);
+}
+
 h1 {
   font-size: clamp(2rem, 6vw, 3rem);
   margin: 0;
-}
-
-.secondary {
-  background: rgba(255, 255, 255, .1);
 }
 
 .history-table {
   background: rgba(30, 41, 59, .82);
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  margin: 0 auto;
-  max-width: 1180px;
   overflow: hidden;
+  width: 100%;
 }
 
 .table-head,
@@ -115,8 +119,7 @@ h1 {
 
 .error,
 .muted {
-  margin: 0 auto 1rem;
-  max-width: 1180px;
+  margin: 0 0 1rem;
 }
 
 .error {

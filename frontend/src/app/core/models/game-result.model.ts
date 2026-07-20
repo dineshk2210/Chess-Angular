@@ -5,7 +5,8 @@ export type GameResultType =
   | 'threefold-repetition'
   | 'fifty-move-rule'
   | 'insufficient-material'
-  | 'manual';
+  | 'manual'
+  | 'aborted';
 
 export interface GameResult {
   winner: string;

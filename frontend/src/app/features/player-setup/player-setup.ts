@@ -7,13 +7,14 @@ import { AuthService } from '../../core/services/auth';
 import { ChessGameService } from '../../core/services/chess-game.service';
 import { GameApiService } from '../../core/services/game-api.service';
 import { PlayerService } from '../../core/services/player.service';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header';
 
 type TimeMode = 'rapid' | 'blitz' | 'bullet';
 
 @Component({
   selector: 'app-player-setup',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent],
   templateUrl: './player-setup.html',
   styleUrl: './player-setup.scss',
 })

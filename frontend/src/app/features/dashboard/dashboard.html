@@ -9,10 +9,10 @@
     </div>
 
     <nav>
+      <button type="button" (click)="navigate('/dashboard')">Dashboard</button>
       <button type="button" (click)="navigate('/profile')">Profile</button>
       <button type="button" (click)="navigate('/history')">Game History</button>
       <button type="button" (click)="navigate('/saved-games')">Saved Games</button>
-      <button type="button" (click)="navigate('/')">Home</button>
     </nav>
 
     <button type="button" class="logout" (click)="logout()">Logout</button>
@@ -31,8 +31,7 @@
       </button>
 
       <div>
-        <h2 >Dashboard</h2>
-        <!-- <h1>Choose your next match</h1> -->
+        <h2>Dashboard</h2>
       </div>
 
       <a routerLink="/profile" class="player-chip">
@@ -43,12 +42,6 @@
 
     <section class="dashboard-stage">
       <div class="stage-left">
-        <!-- <section class="hero-copy">
-          <p class="eyebrow">Ready board</p>
-          <h2>{{ activeMode().title }}</h2>
-          <p>{{ activeMode().description }}</p>
-        </section> -->
-
         <section class="mode-section">
           <div class="section-heading">
             <div>
@@ -152,7 +145,7 @@
             @for (game of recentGames(); track game.id) {
               <div>
                 <strong>{{ game.opponent }}</strong>
-                <span>{{ game.winner === 'Draw' ? 'Draw' : game.winner === currentUser()?.username ? 'Win' : 'Loss' }}</span>
+                <span>{{ game.winner === 'NONE' ? 'Aborted' : game.winner === 'Draw' ? 'Draw' : game.winner === currentUser()?.username ? 'Win' : 'Loss' }}</span>
                 <small>{{ game.initialTime }} min</small>
               </div>
             }

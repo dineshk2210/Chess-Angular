@@ -76,7 +76,7 @@ export class LocalGameHistoryService {
   private getRatingChange(winner: string, white?: string, black?: string): number {
     const username = this.auth.currentUser()?.username;
 
-    if (!username || (white !== username && black !== username) || winner === 'Draw') {
+    if (!username || (white !== username && black !== username) || winner === 'Draw' || winner === 'NONE') {
       return 0;
     }
 
@@ -115,7 +115,7 @@ export class LocalGameHistoryService {
       duration: input.result.duration,
       ratingChange,
       fen: input.fen,
-      winnerColorPiece: input.winnerColorPiece,
+      winnerColorPiece: input.result.resultType === 'aborted' ? 'NONE' : input.winnerColorPiece,
       whiteRemainingTime: input.whiteRemainingTime,
       blackRemainingTime: input.blackRemainingTime,
       moves: input.moves.map((move) => ({

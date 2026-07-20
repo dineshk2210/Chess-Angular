@@ -1,5 +1,7 @@
 .profile-page {
+  background: linear-gradient(135deg, #111827 0%, #172033 42%, #1f2937 100%);
   min-height: 100svh;
+  padding: clamp(1rem, 3vw, 2rem);
 }
 
 .profile-hero {
@@ -7,14 +9,15 @@
     radial-gradient(circle at 18% 10%, rgba(79, 70, 229, .2), transparent 32%),
     radial-gradient(circle at 86% 16%, rgba(246, 196, 83, .12), transparent 28%),
     rgba(15, 23, 42, .58);
-  border-bottom: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
   padding: clamp(1rem,1.5vw, 2rem);
+  width: 100%;
 }
 
 .profile-content {
-  margin: 0 auto;
-  max-width: 1180px;
-  padding: clamp(1rem, 4vw, 2.5rem);
+  padding: 1rem 0 0;
+  width: 100%;
 }
 
 .profile-header {
@@ -22,8 +25,6 @@
   display: grid;
   gap: 1.25rem;
   grid-template-columns: auto 1fr auto;
-  margin: 0 auto;
-  max-width: 1180px;
 }
 
 .avatar {
@@ -112,7 +113,7 @@ h2 {
 .dashboard-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(320px, .8fr) minmax(0, 1.2fr);
   margin-bottom: 1rem;
 }
 
@@ -208,7 +209,7 @@ dd {
 .action-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
 }
 
 .action-card {

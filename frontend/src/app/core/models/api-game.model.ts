@@ -19,7 +19,7 @@ export interface ApiGame {
   blackPlayerName?: string;
   winnerName?: string;
   winner?: User;
-  winnerColorPiece: 'white' | 'black';
+  winnerColorPiece: 'white' | 'black' | 'NONE';
   status: string;
   fen: string;
   initialTime: number;
@@ -61,7 +61,7 @@ export interface CompletedLocalGamePayload {
   duration: number;
   ratingChange: number;
   fen: string;
-  winnerColorPiece: 'white' | 'black';
+  winnerColorPiece: 'white' | 'black' | 'NONE';
   whiteRemainingTime: number;
   blackRemainingTime: number;
   moves: {

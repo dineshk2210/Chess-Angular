@@ -105,7 +105,8 @@ export class DashboardComponent implements OnInit {
   readonly activeMode = computed(() => this.modes.find((mode) => mode.id === this.selectedMode()) ?? this.modes[0]);
   readonly wins = computed(() => this.localGames().filter((game) => game.winner === this.currentUser()?.username).length);
   readonly draws = computed(() => this.localGames().filter((game) => game.winner === 'Draw').length);
-  readonly losses = computed(() => Math.max(0, this.localGames().length - this.wins() - this.draws()));
+  readonly aborted = computed(() => this.localGames().filter((game) => game.winner === 'NONE').length);
+  readonly losses = computed(() => Math.max(0, this.localGames().length - this.wins() - this.draws() - this.aborted()));
   readonly winRate = computed(() => this.localGames().length ? Math.round((this.wins() / this.localGames().length) * 100) : 0);
   readonly recentGames = computed(() => this.localGames().slice(0, 4));
   readonly previewSquares = Array.from({ length: 64 }, (_, index) => {
